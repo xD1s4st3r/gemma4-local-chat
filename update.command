@@ -14,8 +14,9 @@ if [[ -d "$SCRIPT_DIR/.git" ]]; then
   git -C "$SCRIPT_DIR" pull --ff-only origin main
 else
   echo "Downloading latest files from GitHub..."
+  CACHE_BUST="$(date +%s)"
   for file in gemma-chat.html setup.command update.command Modelfile README.md; do
-    curl -fsSL "$REPO_RAW/$file" -o "$SCRIPT_DIR/$file.tmp"
+    curl -fsSL -H "Cache-Control: no-cache" "$REPO_RAW/$file?cb=$CACHE_BUST" -o "$SCRIPT_DIR/$file.tmp"
     mv "$SCRIPT_DIR/$file.tmp" "$SCRIPT_DIR/$file"
   done
 fi
@@ -39,3 +40,7 @@ fi
 echo ""
 echo "Update complete! Opening gemma-chat.html..."
 open "$SCRIPT_DIR/gemma-chat.html"
+
+if [[ "${TERM_PROGRAM:-}" == "Apple_Terminal" ]]; then
+  osascript -e 'tell application "Terminal" to close front window' >/dev/null 2>&1 &
+fi
