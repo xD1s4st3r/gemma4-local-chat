@@ -1,0 +1,8 @@
+.env
+publish.py
+.DS_Store
+__MACOSX/
+*.tmp
+*.log
+*.swp
+*~
