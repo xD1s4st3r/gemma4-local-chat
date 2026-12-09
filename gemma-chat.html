@@ -1,0 +1,3663 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemma 4 Local — by disaster</title>
+  <style>
+    :root,
+    [data-theme="obsidian"] {
+      color-scheme: dark;
+      --bg: #0a0a0b;
+      --surface: #121316;
+      --surface-elevated: #17181c;
+      --user-pill-bg: #16181d;
+      --user-pill-border: #24272f;
+      --code-bg: #070708;
+      --border: #1f2127;
+      --border-strong: #2e313a;
+      --text: #ececef;
+      --muted: #8a8d96;
+      --btn-bg: #ffffff;
+      --btn-bg-hover: #e4e4e7;
+      --btn-text: #0a0a0b;
+      --dot-ready: #ececef;
+      --dot-busy: #a1a1aa;
+      --dot-offline: #52525b;
+      --scrollbar-thumb: #26282e;
+      --scrollbar-thumb-hover: #3f424b;
+      --selection-bg: rgba(255, 255, 255, 0.22);
+      --snow-rgb: 232, 238, 246;
+      --drift-fill: rgba(226, 234, 244, 0.42);
+      --drift-highlight: rgba(255, 255, 255, 0.65);
+      --frost-stroke: #e2e8f0;
+      --mono: "SF Mono", ui-monospace, Menlo, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+    }
+
+    [data-theme="charcoal"] {
+      color-scheme: dark;
+      --bg: #141518;
+      --surface: #1c1e22;
+      --surface-elevated: #22252a;
+      --user-pill-bg: #1f2127;
+      --user-pill-border: #2e313a;
+      --code-bg: #101114;
+      --border: #2a2d34;
+      --border-strong: #3a3e47;
+      --text: #f4f4f5;
+      --muted: #9ca0aa;
+      --btn-bg: #ffffff;
+      --btn-bg-hover: #e4e4e7;
+      --btn-text: #0a0a0b;
+      --dot-ready: #f4f4f5;
+      --dot-busy: #a1a1aa;
+      --dot-offline: #63666f;
+      --scrollbar-thumb: #26282e;
+      --scrollbar-thumb-hover: #3f424b;
+      --selection-bg: rgba(255, 255, 255, 0.22);
+      --snow-rgb: 232, 238, 246;
+      --drift-fill: rgba(226, 234, 244, 0.42);
+      --drift-highlight: rgba(255, 255, 255, 0.65);
+      --frost-stroke: #e2e8f0;
+    }
+
+    [data-theme="clean-white"] {
+      color-scheme: light;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-elevated: #f4f4f5;
+      --user-pill-bg: #f1f2f4;
+      --user-pill-border: #e4e4e7;
+      --code-bg: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #111113;
+      --muted: #6e717a;
+      --btn-bg: #111113;
+      --btn-bg-hover: #27272a;
+      --btn-text: #ffffff;
+      --dot-ready: #111113;
+      --dot-busy: #71717a;
+      --dot-offline: #a1a1aa;
+      --scrollbar-thumb: #d4d4d8;
+      --scrollbar-thumb-hover: #a1a1aa;
+      --selection-bg: rgba(17, 17, 19, 0.16);
+      --snow-rgb: 118, 126, 140;
+      --drift-fill: rgba(196, 205, 218, 0.55);
+      --drift-highlight: rgba(255, 255, 255, 0.9);
+      --frost-stroke: #71717a;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+      border: none;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    *::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+
+    [data-winter="off"] .snow-canvas {
+      display: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      background: transparent;
+    }
+
+    /* Single-row 48px Header */
+    .topbar {
+      height: 48px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .model-badge {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-byline {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+      opacity: 0.55;
+      white-space: nowrap;
+    }
+
+    .status-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1.5px solid var(--dot-offline);
+      flex-shrink: 0;
+    }
+
+    .status-dot.loaded {
+      background: var(--dot-ready);
+      border-color: var(--dot-ready);
+    }
+
+    .status-dot.unloaded {
+      background: transparent;
+      border: 1.5px solid var(--muted);
+    }
+
+    .status-dot.loading {
+      background: var(--dot-busy);
+      border-color: var(--dot-busy);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+
+    .status-dot.generating {
+      background: var(--dot-ready);
+      border-color: var(--dot-ready);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+
+    .status-dot.offline {
+      background: transparent;
+      border: 1.5px solid var(--dot-offline);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      height: 30px;
+      padding: 0 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-icon {
+      width: 30px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    /* Settings Popover */
+    .settings-popover {
+      position: absolute;
+      top: 54px;
+      right: 20px;
+      width: 310px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 70px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      z-index: 50;
+    }
+
+    .settings-popover.open {
+      display: flex;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .setting-label {
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .setting-select,
+    .setting-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .setting-select:focus,
+    .setting-textarea:focus {
+      border-color: var(--border-strong);
+    }
+
+    .setting-textarea {
+      resize: vertical;
+      min-height: 76px;
+      max-height: 180px;
+      line-height: 1.5;
+    }
+
+    .memory-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .memory-status {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .settings-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .settings-meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .settings-note {
+      font-family: var(--sans);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .settings-credit {
+      font-family: var(--sans);
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 34px;
+      height: 20px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--btn-bg);
+      border-color: var(--btn-bg);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(14px);
+      background: var(--btn-text);
+    }
+
+    /* Banner (Offline / Model Pull) */
+    .setup-banner-wrap {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .setup-banner-wrap.visible {
+      display: block;
+    }
+
+    .setup-banner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setup-banner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .setup-banner-title {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .setup-banner-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .setup-banner-body code {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text);
+    }
+
+    .setup-banner-steps {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .setup-banner-steps li + li {
+      margin-top: 3px;
+    }
+
+    .btn-primary-sm {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary-sm:hover:not(:disabled) {
+      background: var(--btn-bg-hover);
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text);
+      transition: width 0.15s ease;
+    }
+
+    /* Full-Width Scrollable Document Stream */
+    .stream-scroll {
+      flex: 1;
+      overflow-y: auto;
+      background: transparent;
+      position: relative;
+      z-index: 1;
+    }
+
+    #stream {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .empty-state {
+      padding: 56px 0 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .empty-kicker {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .empty-state h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .empty-subtitle {
+      margin: 0 0 14px;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
+    .empty-note {
+      margin: 16px 0 0;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+
+    .empty-state p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 60ch;
+    }
+
+    .empty-state code {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    @keyframes msgSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes tokenFade {
+      from {
+        opacity: 0.25;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes charQuickFade {
+      from {
+        opacity: 0;
+        transform: translateY(1px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes caretBlink {
+      0%, 45% { opacity: 1; }
+      50%, 95% { opacity: 0.18; }
+      100% { opacity: 1; }
+    }
+
+    /* Clean Conversational Layout */
+    .entry {
+      padding: 18px 0;
+      animation: msgSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    .token-fade {
+      animation: tokenFade 80ms ease-out forwards;
+    }
+
+    .entry + .entry-user {
+      border-top: 1px solid var(--border);
+    }
+
+    .entry-user {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      padding-bottom: 8px;
+    }
+
+    .user-label {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .user-pill {
+      max-width: 78%;
+      padding: 10px 16px;
+      background: var(--user-pill-bg);
+      border: 1px solid var(--user-pill-border);
+      border-radius: 16px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      line-height: 1.55;
+      font-size: 14.5px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-media-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .user-media-item {
+      position: relative;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--code-bg);
+    }
+
+    .user-media-item img {
+      display: block;
+      max-width: 140px;
+      max-height: 110px;
+      object-fit: cover;
+    }
+
+    .user-media-tag {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(10, 10, 11, 0.78);
+      border: 1px solid var(--border-strong);
+      color: #f4f4f5;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .entry-assistant {
+      padding-top: 8px;
+      padding-bottom: 22px;
+    }
+
+    .assistant-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .assistant-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Editorial Prose & Markdown */
+    .prose {
+      position: relative;
+      line-height: 1.6;
+      font-size: 15px;
+      color: var(--text);
+      word-wrap: break-word;
+    }
+
+    .prose-blocks > *:first-child { margin-top: 0; }
+    .prose-blocks > *:last-child { margin-bottom: 0; }
+
+    .stream-caret {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2px;
+      height: 17px;
+      border-radius: 1px;
+      background: var(--text);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      transition: transform 65ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+      will-change: transform, opacity;
+    }
+
+    .stream-caret.visible {
+      opacity: 0.78;
+    }
+
+    .prose > *:first-child { margin-top: 0; }
+    .prose > *:last-child { margin-bottom: 0; }
+
+    .prose p { margin: 0 0 12px; }
+    .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+      margin: 18px 0 8px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+    .prose h1 { font-size: 19px; }
+    .prose h2 { font-size: 16.5px; }
+    .prose h3 { font-size: 15px; }
+    .prose h4, .prose h5, .prose h6 { font-size: 14px; color: var(--text); }
+
+    .prose ul, .prose ol {
+      margin: 0 0 12px;
+      padding-left: 22px;
+    }
+    .prose li + li { margin-top: 4px; }
+
+    .prose blockquote {
+      margin: 0 0 12px;
+      padding: 6px 14px;
+      border-left: 2px solid var(--border-strong);
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .prose hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .prose a {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .prose code.inline-code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 1px 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    /* Monochrome Hairline Tables */
+    .table-wrap {
+      margin: 12px 0;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+    }
+
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .md-table th,
+    .md-table td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .md-table th:last-child,
+    .md-table td:last-child {
+      border-right: none;
+    }
+
+    .md-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .md-table th {
+      background: var(--surface);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .md-table tbody tr:hover td {
+      background: var(--surface);
+    }
+
+    .thinking-indicator {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Monochrome Code Blocks */
+    .code-block {
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--sans);
+      font-size: 11.5px;
+    }
+
+    .code-lang {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .copy-code-btn {
+      padding: 2px 9px;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .copy-code-btn:hover {
+      background: var(--surface-elevated);
+    }
+
+    .code-body {
+      margin: 0;
+      padding: 10px 0;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+
+    .code-line {
+      display: flex;
+      padding-right: 12px;
+    }
+
+    .code-ln {
+      user-select: none;
+      min-width: 36px;
+      padding: 0 10px;
+      text-align: right;
+      color: var(--muted);
+      opacity: 0.5;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .code-txt {
+      white-space: pre;
+      color: var(--text);
+    }
+
+    /* Understated Completion Footer */
+    .telemetry-footer {
+      margin-top: 10px;
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-footer:empty {
+      display: none;
+    }
+
+    /* Floating Rounded Composer Card */
+    .command-deck {
+      padding: 10px 20px 18px;
+      background: transparent;
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .command-form {
+      position: relative;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 12px 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .command-form.is-dragover {
+      border-color: var(--text);
+    }
+
+    .attachment-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 4px 4px;
+    }
+
+    .attach-thumb {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--code-bg);
+      flex-shrink: 0;
+    }
+
+    .attach-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .attach-badge {
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(10, 10, 11, 0.8);
+      border: 1px solid var(--border-strong);
+      color: #f4f4f5;
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .attach-remove {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(10, 10, 11, 0.85);
+      color: #f4f4f5;
+      font-size: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .attach-remove:hover {
+      background: #ffffff;
+      color: #0a0a0b;
+    }
+
+    .attach-status {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-attach {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-attach:hover:not(:disabled) {
+      color: var(--text);
+      border-color: var(--muted);
+      background: var(--surface-elevated);
+    }
+
+    .btn-attach:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .snowdrift-ridge {
+      position: absolute;
+      top: -3px;
+      left: 18px;
+      right: 18px;
+      width: calc(100% - 36px);
+      height: 5px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .frost-corner {
+      position: absolute;
+      bottom: 4px;
+      width: 22px;
+      height: 22px;
+      opacity: 0.12;
+      pointer-events: none;
+      color: var(--frost-stroke);
+    }
+
+    .frost-corner-left {
+      left: 6px;
+    }
+
+    .frost-corner-right {
+      right: 6px;
+      transform: scaleX(-1);
+    }
+
+    [data-winter="off"] .snowdrift-ridge,
+    [data-winter="off"] .frost-corner {
+      display: none;
+    }
+
+    .command-form:focus-within {
+      border-color: var(--muted);
+    }
+
+    .input-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    #input,
+    .input-mirror {
+      width: 100%;
+      margin: 0;
+      padding: 5px 2px;
+      border: none;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 22px;
+      letter-spacing: normal;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      tab-size: 2;
+      box-sizing: border-box;
+    }
+
+    .input-mirror {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+      color: var(--text);
+      scrollbar-width: none;
+    }
+
+    .input-mirror::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .input-mirror::-webkit-scrollbar-thumb {
+      background: transparent;
+    }
+
+    .char-in {
+      display: inline-block;
+      animation: charQuickFade 75ms cubic-bezier(0.2, 0, 0, 1) forwards;
+      will-change: opacity, transform;
+    }
+
+    .char-in-ws {
+      animation: tokenFade 75ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
+
+    .caret-marker {
+      display: inline;
+      padding: 0;
+      margin: 0;
+      width: 0;
+      font: inherit;
+      line-height: inherit;
+    }
+
+    .smooth-caret {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2px;
+      height: 18px;
+      border-radius: 1px;
+      background: var(--text);
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+      transition: transform 65ms cubic-bezier(0.22, 1, 0.36, 1), opacity 120ms ease;
+      will-change: transform, opacity;
+    }
+
+    .smooth-caret.visible {
+      opacity: 1;
+    }
+
+    .smooth-caret.idle {
+      animation: caretBlink 1.05s ease-in-out infinite;
+    }
+
+    #input {
+      position: relative;
+      z-index: 2;
+      display: block;
+      resize: none;
+      min-height: 32px;
+      max-height: 180px;
+      outline: none;
+      background: transparent;
+      color: transparent;
+      caret-color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #input::placeholder {
+      color: var(--muted);
+      -webkit-text-fill-color: var(--muted);
+    }
+
+    #input::selection {
+      background: var(--selection-bg);
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .command-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .command-hint {
+      font-family: var(--sans);
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .btn-send {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: var(--sans);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-send.is-ready,
+    .btn-send:not(:disabled) {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      opacity: 1;
+      cursor: pointer;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      background: var(--btn-bg-hover);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-stop {
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-stop:hover {
+      background: var(--surface-elevated);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .command-hint { display: none; }
+      .topbar { padding: 0 14px; }
+      #stream { padding: 0 14px; }
+      .command-form { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span id="header-model-badge" class="model-badge">gemma4-local:latest</span>
+        <span class="brand-byline">by disaster</span>
+        <span class="status-wrap">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status">Checking...</span>
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="clear-btn" class="btn-ghost" type="button">New Thread</button>
+        <button
+          id="settings-btn"
+          class="btn-ghost btn-icon"
+          type="button"
+          aria-label="Settings"
+          aria-haspopup="true"
+          aria-expanded="false"
+          title="Settings"
+        >&#9881;</button>
+      </div>
+
+      <div id="settings-popover" class="settings-popover" role="dialog" aria-label="Settings">
+        <div class="setting-group">
+          <label class="setting-label" for="model-select">Model</label>
+          <select id="model-select" class="setting-select"></select>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Memory Residency</div>
+          <div class="memory-row">
+            <span id="residency-pill" class="memory-status">Checking...</span>
+            <button id="model-toggle-btn" class="btn-ghost" type="button">Load</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="system-prompt">System Prompt</label>
+          <textarea
+            id="system-prompt"
+            class="setting-textarea"
+            spellcheck="false"
+            placeholder="Optional: customize how Gemma 4 behaves..."
+          ></textarea>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="theme-select">Theme</label>
+          <select id="theme-select" class="setting-select">
+            <option value="obsidian">Obsidian</option>
+            <option value="charcoal">Charcoal</option>
+            <option value="clean-white">Clean White</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-row">
+            <label class="setting-label" for="winter-toggle">Winter Snowfall</label>
+            <label class="switch">
+              <input id="winter-toggle" type="checkbox" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <div class="settings-meta-col">
+            <span class="settings-note">num_ctx 4096 · temp 0.3</span>
+            <span class="settings-credit">Gemma 4 Local · by disaster</span>
+          </div>
+          <button id="export-btn" class="btn-ghost" type="button">Export .md</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="setup-banner-wrap" class="setup-banner-wrap" role="status" aria-live="polite">
+      <div id="setup-banner" class="setup-banner"></div>
+    </div>
+
+    <main id="scroll-area" class="stream-scroll">
+      <div id="stream"></div>
+    </main>
+
+    <div class="command-deck">
+      <form id="form" class="command-form">
+        <svg class="snowdrift-ridge" viewBox="0 0 800 10" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M0,7 C70,2 140,8 220,4 C310,0 380,8 470,3 C560,0 640,7 720,3 C760,1 785,4 800,7 L800,10 L0,10 Z"
+            fill="var(--drift-fill)"
+          />
+          <path
+            d="M0,7 C70,2 140,8 220,4 C310,0 380,8 470,3 C560,0 640,7 720,3 C760,1 785,4 800,7"
+            fill="none"
+            stroke="var(--drift-highlight)"
+            stroke-width="1.2"
+          />
+        </svg>
+        <svg class="frost-corner frost-corner-left" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M2,22 L2,10 M2,22 L14,22 M2,22 L13,11 M6,18 L6,13 M6,18 L11,18 M2,15 L5,12 M9,22 L12,19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.2"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg class="frost-corner frost-corner-right" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M2,22 L2,10 M2,22 L14,22 M2,22 L13,11 M6,18 L6,13 M6,18 L11,18 M2,15 L5,12 M9,22 L12,19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.2"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div id="attachment-strip" class="attachment-strip" hidden></div>
+        <div class="composer-row">
+          <input
+            id="file-input"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm"
+            multiple
+            hidden
+          />
+          <button
+            id="attach-btn"
+            class="btn-attach"
+            type="button"
+            aria-label="Attach photo or video"
+            title="Attach photo or video"
+          >+</button>
+          <div id="input-stage" class="input-stage">
+            <div id="input-mirror" class="input-mirror" aria-hidden="true"></div>
+            <div id="smooth-caret" class="smooth-caret" aria-hidden="true"></div>
+            <textarea
+              id="input"
+              rows="1"
+              placeholder="Message local Gemma 4 (Enter to send, Shift+Enter for new line)..."
+              aria-label="Prompt input"
+            ></textarea>
+          </div>
+          <div class="command-controls">
+            <span class="command-hint">Enter to send · Esc to stop</span>
+            <button id="stop-btn" class="btn-stop" type="button" hidden>Stop</button>
+            <button id="send" class="btn-send" type="submit" aria-label="Send message" title="Send" disabled>&#8593;</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_MODEL = "gemma4-local:latest";
+    const FALLBACK_MODEL = "gemma4:e2b-it-qat";
+    const BASELINE_SYSTEM_PROMPT = "You are Gemma 4, an AI assistant running 100% locally and offline on the user's Apple Silicon MacBook Air via Ollama. You have no internet access and all inference happens locally on-device.";
+    const CHAT_OPTIONS = { num_ctx: 4096, temperature: 0.3 };
+    const API_BASE = "http://localhost:11434";
+    const THEME_STORAGE_KEY = "gemma-slate-theme";
+    const SYSTEM_STORAGE_KEY = "gemma-slate-system";
+    const WINTER_STORAGE_KEY = "gemma-slate-winter";
+    const VALID_THEMES = ["obsidian", "charcoal", "clean-white"];
+    const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+    const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+
+    const snowCanvas = document.getElementById("snow-canvas");
+    const scrollArea = document.getElementById("scroll-area");
+    const setupBannerWrap = document.getElementById("setup-banner-wrap");
+    const setupBannerEl = document.getElementById("setup-banner");
+    const streamEl = document.getElementById("stream");
+    const formEl = document.getElementById("form");
+    const attachmentStripEl = document.getElementById("attachment-strip");
+    const fileInputEl = document.getElementById("file-input");
+    const attachBtn = document.getElementById("attach-btn");
+    const inputStageEl = document.getElementById("input-stage");
+    const inputMirrorEl = document.getElementById("input-mirror");
+    const smoothCaretEl = document.getElementById("smooth-caret");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    const stopBtn = document.getElementById("stop-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const settingsBtn = document.getElementById("settings-btn");
+    const settingsPopover = document.getElementById("settings-popover");
+    const toggleBtn = document.getElementById("model-toggle-btn");
+    const exportBtn = document.getElementById("export-btn");
+    const modelSelect = document.getElementById("model-select");
+    const systemPromptEl = document.getElementById("system-prompt");
+    const themeSelect = document.getElementById("theme-select");
+    const winterToggle = document.getElementById("winter-toggle");
+    const headerModelBadge = document.getElementById("header-model-badge");
+    const statusEl = document.getElementById("status");
+    const statusDot = document.getElementById("status-dot");
+    const residencyPillEl = document.getElementById("residency-pill");
+
+    let activeModel = DEFAULT_MODEL;
+    let isModelLoaded = false;
+    let loadedDetailText = "Unloaded";
+    let isGenerating = false;
+    let isPullingModel = false;
+    let isProcessingMedia = false;
+    let isAutoWarming = false;
+    let isTogglingModel = false;
+    let togglingDirection = "";
+    let isOffline = false;
+    let activeAbortController = null;
+    let turnCounter = 0;
+    let attachmentCounter = 0;
+
+    let isWinterEnabled = true;
+    let snowRgb = "232, 238, 246";
+    let snowRafId = null;
+    let snowPauseTimer = null;
+    let isSnowFadingOut = false;
+    let lastSnowFrameMs = 0;
+    const SNOW_COUNT = 40;
+    const snowParticles = [];
+
+    const pendingAttachments = [];
+    const sessionTurns = [];
+    const history = [
+      { role: "system", content: BASELINE_SYSTEM_PROMPT }
+    ];
+
+    function buildSystemMessage() {
+      const custom = systemPromptEl.value.trim();
+      return custom ? `${BASELINE_SYSTEM_PROMPT}\n\nUser instructions: ${custom}` : BASELINE_SYSTEM_PROMPT;
+    }
+
+    function updateComposerState() {
+      const hasContent = inputEl.value.trim().length > 0 || pendingAttachments.length > 0;
+      const canSend = hasContent && !isGenerating && !isPullingModel && !isProcessingMedia;
+      sendBtn.disabled = !canSend;
+      sendBtn.classList.toggle("is-ready", canSend);
+      sendBtn.hidden = isGenerating;
+      stopBtn.hidden = !isGenerating;
+      attachBtn.disabled = isGenerating || isPullingModel || isProcessingMedia;
+      toggleBtn.disabled = isGenerating || isPullingModel || isAutoWarming || isTogglingModel || isOffline;
+      modelSelect.disabled = isGenerating || isPullingModel;
+    }
+
+    function applyTheme(theme) {
+      const chosen = VALID_THEMES.includes(theme) ? theme : "obsidian";
+      document.documentElement.setAttribute("data-theme", chosen);
+      themeSelect.value = chosen;
+      snowRgb = chosen === "clean-white" ? "118, 126, 140" : "232, 238, 246";
+      try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch {}
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem(THEME_STORAGE_KEY) || "obsidian"; }
+      catch { return "obsidian"; }
+    })();
+    applyTheme(savedTheme);
+    themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
+
+    function initSnowParticles(width, height) {
+      snowParticles.length = 0;
+      const w = Math.max(width, 320);
+      const h = Math.max(height, 320);
+      for (let i = 0; i < SNOW_COUNT; i++) {
+        snowParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.75 + Math.random() * 1.0, // 1.5px - 3.5px diameter
+          vy: 18 + Math.random() * 24,
+          alpha: 0.25 + Math.random() * 0.5,
+          phase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.6 + Math.random() * 0.9,
+          swayAmp: 10 + Math.random() * 16
+        });
+      }
+    }
+
+    function resizeSnowCanvas() {
+      if (!snowCanvas) return;
+      const w = window.innerWidth || 800;
+      const h = window.innerHeight || 600;
+      if (snowCanvas.width !== w || snowCanvas.height !== h) {
+        snowCanvas.width = w;
+        snowCanvas.height = h;
+      }
+      if (!snowParticles.length) {
+        initSnowParticles(w, h);
+      }
+    }
+
+    function clearSnowCanvas() {
+      if (!snowCanvas || !snowCanvas.getContext) return;
+      const ctx = snowCanvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    }
+
+    function stopSnowAnimation(clearFrame) {
+      if (snowRafId !== null) {
+        cancelAnimationFrame(snowRafId);
+        snowRafId = null;
+      }
+      if (clearFrame) {
+        clearSnowCanvas();
+      }
+    }
+
+    function stepSnowFrame(nowMs) {
+      snowRafId = null;
+      if (!isWinterEnabled || document.hidden || (isGenerating && !isSnowFadingOut)) {
+        return;
+      }
+      const ctx = snowCanvas.getContext ? snowCanvas.getContext("2d") : null;
+      if (!ctx) return;
+
+      const dt = lastSnowFrameMs ? Math.min(0.05, (nowMs - lastSnowFrameMs) / 1000) : 0.016;
+      lastSnowFrameMs = nowMs;
+
+      const w = snowCanvas.width;
+      const h = snowCanvas.height;
+      const tSec = nowMs / 1000;
+      ctx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < snowParticles.length; i++) {
+        const p = snowParticles[i];
+        p.y += p.vy * dt;
+        const drawX = p.x + Math.sin(p.phase + tSec * p.swaySpeed) * p.swayAmp;
+        if (p.y - p.r > h) {
+          p.y = -p.r - Math.random() * 12;
+          p.x = Math.random() * w;
+        }
+        ctx.fillStyle = `rgba(${snowRgb}, ${p.alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(drawX, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      snowRafId = requestAnimationFrame(stepSnowFrame);
+    }
+
+    function syncSnowAnimation() {
+      if (!isWinterEnabled || document.hidden) {
+        if (snowPauseTimer !== null) {
+          clearTimeout(snowPauseTimer);
+          snowPauseTimer = null;
+        }
+        isSnowFadingOut = false;
+        if (snowCanvas) snowCanvas.style.opacity = "0";
+        stopSnowAnimation(!isWinterEnabled);
+        return;
+      }
+
+      if (isGenerating) {
+        if (snowCanvas) snowCanvas.style.opacity = "0";
+        if (!isSnowFadingOut && snowRafId !== null) {
+          isSnowFadingOut = true;
+          if (snowPauseTimer !== null) clearTimeout(snowPauseTimer);
+          snowPauseTimer = setTimeout(() => {
+            snowPauseTimer = null;
+            isSnowFadingOut = false;
+            if (isGenerating || !isWinterEnabled || document.hidden) {
+              stopSnowAnimation(false);
+            }
+          }, 600);
+        }
+        return;
+      }
+
+      if (snowPauseTimer !== null) {
+        clearTimeout(snowPauseTimer);
+        snowPauseTimer = null;
+      }
+      isSnowFadingOut = false;
+      if (snowCanvas) snowCanvas.style.opacity = "1";
+      if (snowRafId === null) {
+        resizeSnowCanvas();
+        lastSnowFrameMs = 0;
+        snowRafId = requestAnimationFrame(stepSnowFrame);
+      }
+    }
+
+    function applyWinterMode(enabled) {
+      isWinterEnabled = Boolean(enabled);
+      document.documentElement.setAttribute("data-winter", isWinterEnabled ? "on" : "off");
+      if (winterToggle) winterToggle.checked = isWinterEnabled;
+      try { localStorage.setItem(WINTER_STORAGE_KEY, isWinterEnabled ? "true" : "false"); } catch {}
+      syncSnowAnimation();
+    }
+
+    const savedWinter = (() => {
+      try {
+        const raw = localStorage.getItem(WINTER_STORAGE_KEY);
+        return raw === null ? true : raw !== "false";
+      } catch {
+        return true;
+      }
+    })();
+    if (winterToggle) {
+      winterToggle.addEventListener("change", () => applyWinterMode(winterToggle.checked));
+    }
+    window.addEventListener("resize", resizeSnowCanvas);
+    document.addEventListener("visibilitychange", syncSnowAnimation);
+    applyWinterMode(savedWinter);
+
+    const savedSystemPrompt = (() => {
+      try {
+        const raw = localStorage.getItem(SYSTEM_STORAGE_KEY);
+        if (!raw || raw === "You are a helpful, concise local assistant." || raw === BASELINE_SYSTEM_PROMPT) {
+          return "";
+        }
+        return raw;
+      } catch {
+        return "";
+      }
+    })();
+    systemPromptEl.value = savedSystemPrompt;
+    history[0].content = buildSystemMessage();
+
+    systemPromptEl.addEventListener("input", () => {
+      const val = systemPromptEl.value;
+      history[0].content = buildSystemMessage();
+      try {
+        if (val.trim()) {
+          localStorage.setItem(SYSTEM_STORAGE_KEY, val);
+        } else {
+          localStorage.removeItem(SYSTEM_STORAGE_KEY);
+        }
+      } catch {}
+    });
+
+    function setSettingsOpen(open) {
+      settingsPopover.classList.toggle("open", open);
+      settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    settingsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setSettingsOpen(!settingsPopover.classList.contains("open"));
+    });
+
+    settingsPopover.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+
+    document.addEventListener("click", () => {
+      if (settingsPopover.classList.contains("open")) {
+        setSettingsOpen(false);
+      }
+    });
+
+    function setStatus(text, dotState) {
+      statusEl.textContent = text;
+      statusDot.className = `status-dot ${dotState || ""}`.trim();
+    }
+
+    function setActiveModel(name) {
+      activeModel = name || DEFAULT_MODEL;
+      headerModelBadge.textContent = activeModel;
+    }
+
+    function renderConnectionAndResidencyStatus() {
+      if (isOffline) {
+        setStatus("Offline", "offline");
+        residencyPillEl.textContent = "Offline";
+        toggleBtn.textContent = "Load";
+        return;
+      }
+      if (isPullingModel) {
+        setStatus("Downloading...", "loading");
+        residencyPillEl.textContent = "Downloading...";
+        toggleBtn.textContent = "Load";
+        return;
+      }
+      if (isGenerating) {
+        setStatus("Generating...", "generating");
+        residencyPillEl.textContent = isModelLoaded ? (loadedDetailText || "Loaded · 20m") : "Loading...";
+        toggleBtn.textContent = "Unload";
+        return;
+      }
+      if (isAutoWarming) {
+        setStatus("Loading into Metal...", "loading");
+        residencyPillEl.textContent = "Loading into Metal...";
+        toggleBtn.textContent = "Load";
+        return;
+      }
+      if (isTogglingModel) {
+        const label = togglingDirection === "load" ? "Loading..." : "Unloading...";
+        setStatus(label, "loading");
+        residencyPillEl.textContent = label;
+        toggleBtn.textContent = togglingDirection === "load" ? "Load" : "Unload";
+        return;
+      }
+      if (isModelLoaded) {
+        setStatus("Loaded", "loaded");
+        residencyPillEl.textContent = loadedDetailText || "Loaded · 20m";
+        toggleBtn.textContent = "Unload";
+      } else {
+        setStatus("Unloaded", "unloaded");
+        residencyPillEl.textContent = "Unloaded";
+        toggleBtn.textContent = "Load";
+      }
+    }
+
+    function setLoadedState(loaded, detailText) {
+      isModelLoaded = loaded;
+      loadedDetailText = detailText || (loaded ? "Loaded · 20m" : "Unloaded");
+      renderConnectionAndResidencyStatus();
+    }
+
+    function hideSetupBanner() {
+      setupBannerWrap.className = "setup-banner-wrap";
+      setupBannerEl.innerHTML = "";
+    }
+
+    function showOfflineBanner() {
+      setupBannerWrap.className = "setup-banner-wrap visible";
+      setupBannerEl.innerHTML = `
+        <div class="setup-banner-header">
+          <span class="setup-banner-title">Ollama is not reachable on localhost:11434</span>
+          <button id="retry-conn-btn" class="btn-primary-sm" type="button">Retry Connection</button>
+        </div>
+        <div class="setup-banner-body">
+          Double-click <code>setup.command</code> in this folder to install Ollama (no admin/sudo needed), configure Apple Silicon GPU settings, and build <code>gemma4-local</code>.
+          <ul class="setup-banner-steps">
+            <li>If macOS Gatekeeper prompts, <strong>Right-click</strong> <code>setup.command</code> &rarr; <strong>Open</strong> &rarr; <strong>Open</strong>.</li>
+            <li>Wait for setup to finish, then click <strong>Retry Connection</strong>.</li>
+          </ul>
+        </div>
+      `;
+      document.getElementById("retry-conn-btn").addEventListener("click", () => checkConnection());
+    }
+
+    function showPullBanner(modelName, statusText, percent) {
+      setupBannerWrap.className = "setup-banner-wrap visible";
+      let statusNode = document.getElementById("pull-status-text");
+      let pctNode = document.getElementById("pull-percent");
+      let fillNode = document.getElementById("pull-progress-fill");
+
+      if (!statusNode) {
+        setupBannerEl.innerHTML = `
+          <div class="setup-banner-header">
+            <span class="setup-banner-title">Downloading <code>${escapeHtml(modelName)}</code> (~4.3 GB)</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="pull-status-text">Starting download...</span>
+              <span id="pull-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="pull-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+        `;
+        statusNode = document.getElementById("pull-status-text");
+        pctNode = document.getElementById("pull-percent");
+        fillNode = document.getElementById("pull-progress-fill");
+      }
+
+      statusNode.textContent = statusText || "Downloading...";
+      if (typeof percent === "number") {
+        const clamped = Math.max(0, Math.min(100, percent));
+        pctNode.textContent = `${clamped}%`;
+        fillNode.style.width = `${clamped}%`;
+      } else {
+        pctNode.textContent = "";
+      }
+    }
+
+    function showPullErrorBanner(modelName, message) {
+      setupBannerWrap.className = "setup-banner-wrap visible";
+      setupBannerEl.innerHTML = `
+        <div class="setup-banner-header">
+          <span class="setup-banner-title">Model download failed (${escapeHtml(modelName)})</span>
+          <button id="retry-pull-btn" class="btn-primary-sm" type="button">Retry Download</button>
+        </div>
+        <div class="setup-banner-body">${message}</div>
+      `;
+      document.getElementById("retry-pull-btn").addEventListener("click", () => pullFallbackModel());
+    }
+
+    function pickPreferredModel(names) {
+      if (names.includes(DEFAULT_MODEL)) return DEFAULT_MODEL;
+      if (names.includes("gemma4-local")) return "gemma4-local";
+      if (names.includes(FALLBACK_MODEL)) return FALLBACK_MODEL;
+      return names[0] || DEFAULT_MODEL;
+    }
+
+    async function pullFallbackModel() {
+      if (isPullingModel) return;
+      isPullingModel = true;
+      updateComposerState();
+      renderConnectionAndResidencyStatus();
+      showPullBanner(FALLBACK_MODEL, "Requesting model manifest...", 0);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/pull`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: FALLBACK_MODEL, stream: true })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let lastPercent = 0;
+
+        const processPullLine = (line) => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          let evt;
+          try {
+            evt = JSON.parse(trimmed);
+          } catch {
+            return;
+          }
+          if (evt.error) throw new Error(evt.error);
+          let pct = lastPercent;
+          if (typeof evt.total === "number" && evt.total > 0 && typeof evt.completed === "number") {
+            pct = Math.round((evt.completed / evt.total) * 100);
+            lastPercent = pct;
+          } else if (evt.status === "success") {
+            pct = 100;
+            lastPercent = 100;
+          }
+          showPullBanner(FALLBACK_MODEL, evt.status || "Downloading...", pct);
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) processPullLine(line);
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) processPullLine(buffer);
+
+        hideSetupBanner();
+        await checkConnection({ skipAutoPull: true });
+        inputEl.focus();
+      } catch (err) {
+        isOffline = true;
+        renderConnectionAndResidencyStatus();
+        showPullErrorBanner(FALLBACK_MODEL, `Could not download <code>${escapeHtml(FALLBACK_MODEL)}</code>: ${escapeHtml(err.message)}`);
+      } finally {
+        isPullingModel = false;
+        renderConnectionAndResidencyStatus();
+        updateComposerState();
+      }
+    }
+
+    async function syncLoadedState() {
+      try {
+        const res = await fetch(`${API_BASE}/api/ps`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const loadedEntry = (data.models || []).find(m => m.name === activeModel);
+        if (loadedEntry) {
+          const sizeGb = loadedEntry.size_vram
+            ? `${(loadedEntry.size_vram / 1e9).toFixed(1)} GB`
+            : "20m";
+          setLoadedState(true, `Loaded · ${sizeGb}`);
+        } else {
+          setLoadedState(false, "Unloaded");
+        }
+      } catch {}
+    }
+
+    async function warmupActiveModel(modelName) {
+      if (!modelName || isOffline || isGenerating || isPullingModel || isTogglingModel || isAutoWarming || isModelLoaded) {
+        return;
+      }
+      isAutoWarming = true;
+      renderConnectionAndResidencyStatus();
+      updateComposerState();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/generate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: modelName,
+            keep_alive: "20m"
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        await res.text();
+        isAutoWarming = false;
+        await syncLoadedState();
+      } catch {
+        isAutoWarming = false;
+      } finally {
+        isAutoWarming = false;
+        renderConnectionAndResidencyStatus();
+        updateComposerState();
+      }
+    }
+
+    async function checkConnection({ skipAutoPull = false, autoWarm = true } = {}) {
+      try {
+        const res = await fetch(`${API_BASE}/api/tags`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const names = (data.models || []).map(m => m.name);
+        isOffline = false;
+
+        const hasExpectedModel = names.some(
+          (n) => n === DEFAULT_MODEL || n === "gemma4-local" || n === FALLBACK_MODEL
+        );
+
+        modelSelect.innerHTML = "";
+        if (names.length) {
+          for (const name of names) {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            modelSelect.appendChild(opt);
+          }
+          setActiveModel(pickPreferredModel(names));
+          modelSelect.value = activeModel;
+        } else {
+          const opt = document.createElement("option");
+          opt.value = FALLBACK_MODEL;
+          opt.textContent = FALLBACK_MODEL;
+          modelSelect.appendChild(opt);
+          setActiveModel(FALLBACK_MODEL);
+        }
+
+        if (!hasExpectedModel && !skipAutoPull) {
+          updateComposerState();
+          await pullFallbackModel();
+          return;
+        }
+
+        hideSetupBanner();
+        await syncLoadedState();
+        renderConnectionAndResidencyStatus();
+        updateComposerState();
+
+        if (autoWarm && hasExpectedModel && !isModelLoaded) {
+          warmupActiveModel(activeModel);
+        }
+      } catch {
+        isOffline = true;
+        modelSelect.innerHTML = `<option value="${DEFAULT_MODEL}">${DEFAULT_MODEL}</option>`;
+        setActiveModel(DEFAULT_MODEL);
+        setLoadedState(false, "Offline");
+        showOfflineBanner();
+        updateComposerState();
+      }
+    }
+
+    async function toggleModelLoad() {
+      if (isTogglingModel || isGenerating || isPullingModel || isOffline) return;
+      isTogglingModel = true;
+      const shouldLoad = !isModelLoaded;
+      togglingDirection = shouldLoad ? "load" : "unload";
+      renderConnectionAndResidencyStatus();
+      updateComposerState();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: activeModel,
+            messages: [],
+            options: CHAT_OPTIONS,
+            keep_alive: shouldLoad ? "20m" : 0,
+            stream: false
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        isTogglingModel = false;
+        togglingDirection = "";
+        setLoadedState(shouldLoad, shouldLoad ? "Loaded · 20m" : "Unloaded");
+        if (shouldLoad) {
+          await syncLoadedState();
+        }
+      } catch {
+        isTogglingModel = false;
+        togglingDirection = "";
+        isOffline = true;
+        renderConnectionAndResidencyStatus();
+      } finally {
+        isTogglingModel = false;
+        togglingDirection = "";
+        renderConnectionAndResidencyStatus();
+        updateComposerState();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderInlineMarkdown(text) {
+      const protectedParts = [];
+      const stash = (html) => {
+        const idx = protectedParts.length;
+        protectedParts.push(html);
+        return `\u0000P${idx}\u0000`;
+      };
+
+      // Protect inline code spans first so math/formatting inside code isn't altered
+      let out = text.replace(/`([^`\n]+)`/g, (_, code) => {
+        return stash(`<code class="inline-code">${escapeHtml(code)}</code>`);
+      });
+
+      // Safely escape inline LaTeX ($...$ or $$...$$) without catastrophic backtracking
+      out = out.replace(/\$\$([^$\n]+)\$\$/g, (_, expr) => {
+        return stash(`<code class="inline-code">$$${escapeHtml(expr)}$$</code>`);
+      });
+      out = out.replace(/\$([^$\n]+)\$/g, (_, expr) => {
+        return stash(`<code class="inline-code">$${escapeHtml(expr)}$</code>`);
+      });
+
+      out = escapeHtml(out);
+      out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      out = out.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
+      out = out.replace(/\u0000P(\d+)\u0000/g, (_, idx) => protectedParts[Number(idx)]);
+      return out;
+    }
+
+    function renderCodeBlock(lang, codeText) {
+      const cleanLang = (lang || "code").trim().toUpperCase();
+      const lines = codeText.replace(/\n$/, "").split("\n");
+      const linesHtml = lines
+        .map((line, idx) => `<div class="code-line"><span class="code-ln">${idx + 1}</span><span class="code-txt">${escapeHtml(line)}</span></div>`)
+        .join("");
+
+      return `
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">${escapeHtml(cleanLang)}</span>
+            <button type="button" class="copy-code-btn">Copy</button>
+          </div>
+          <pre class="code-body"><code>${linesHtml}</code></pre>
+        </div>
+      `;
+    }
+
+    function splitTableRow(line) {
+      const cells = [];
+      let current = "";
+      let inCode = false;
+      for (let idx = 0; idx < line.length; idx++) {
+        const ch = line[idx];
+        if (ch === "\\" && idx + 1 < line.length && line[idx + 1] === "|") {
+          current += "|";
+          idx++;
+          continue;
+        }
+        if (ch === "`") {
+          inCode = !inCode;
+          current += ch;
+          continue;
+        }
+        if (ch === "|" && !inCode) {
+          cells.push(current.trim());
+          current = "";
+          continue;
+        }
+        current += ch;
+      }
+      cells.push(current.trim());
+      if (cells.length && cells[0] === "" && line.trim().startsWith("|")) {
+        cells.shift();
+      }
+      if (cells.length && cells[cells.length - 1] === "" && line.trim().endsWith("|")) {
+        cells.pop();
+      }
+      return cells;
+    }
+
+    function parseTableAlignments(sepLine) {
+      if (!sepLine || !sepLine.includes("|")) return null;
+      const cells = splitTableRow(sepLine);
+      if (!cells.length) return null;
+      const aligns = [];
+      for (const cell of cells) {
+        if (!/^:?-{2,}:?$/.test(cell)) return null;
+        if (cell.startsWith(":") && cell.endsWith(":")) {
+          aligns.push("center");
+        } else if (cell.endsWith(":")) {
+          aligns.push("right");
+        } else {
+          aligns.push("left");
+        }
+      }
+      return aligns;
+    }
+
+    function renderTableBlock(headerCells, aligns, bodyRows) {
+      const colCount = Math.max(headerCells.length, aligns.length);
+      const ths = Array.from({ length: colCount }, (_, c) => {
+        const align = aligns[c] || "left";
+        const content = renderInlineMarkdown(headerCells[c] || "");
+        return `<th style="text-align:${align}">${content}</th>`;
+      }).join("");
+
+      const trs = bodyRows.map((row) => {
+        const tds = Array.from({ length: colCount }, (_, c) => {
+          const align = aligns[c] || "left";
+          const content = renderInlineMarkdown(row[c] || "");
+          return `<td style="text-align:${align}">${content}</td>`;
+        }).join("");
+        return `<tr>${tds}</tr>`;
+      }).join("");
+
+      return `
+        <div class="table-wrap">
+          <table class="md-table">
+            <thead><tr>${ths}</tr></thead>
+            ${trs ? `<tbody>${trs}</tbody>` : ""}
+          </table>
+        </div>
+      `;
+    }
+
+    // Linear O(N) line-by-line Markdown parser — returns discrete top-level blocks for flicker-free DOM updates
+    function renderMarkdownBlocks(raw) {
+      if (!raw) return [];
+      const lines = raw.replace(/\r\n/g, "\n").split("\n");
+      const blocks = [];
+      let i = 0;
+
+      const isBlockStart = (ln, nextLn) => {
+        if (/^\s*$/.test(ln)) return true;
+        if (/^\s*```/.test(ln)) return true;
+        if (/^\s*\$\$/.test(ln)) return true;
+        if (/^#{1,6}(?:\s|$)/.test(ln)) return true;
+        if (/^---+$/.test(ln.trim())) return true;
+        if (/^>\s?/.test(ln)) return true;
+        if (/^\s*[-*]\s+/.test(ln)) return true;
+        if (/^\s*\d+\.\s+/.test(ln)) return true;
+        if (ln.includes("|") && parseTableAlignments(nextLn) !== null) return true;
+        return false;
+      };
+
+      while (i < lines.length) {
+        const startI = i;
+        const line = lines[i];
+
+        if (/^\s*$/.test(line)) {
+          i++;
+          continue;
+        }
+
+        // Fenced code block (handles unclosed fences while streaming)
+        const fenceOpen = line.match(/^\s*```([a-zA-Z0-9_+-]*)(.*)$/);
+        if (fenceOpen) {
+          const lang = fenceOpen[1] || "code";
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          if (i < lines.length && /^\s*```\s*$/.test(lines[i])) {
+            i++;
+          }
+          blocks.push({ html: renderCodeBlock(lang, codeLines.join("\n")), isRich: true });
+          continue;
+        }
+
+        // Pipe table (header row + separator row + optional body rows)
+        if (i + 1 < lines.length && line.includes("|")) {
+          const aligns = parseTableAlignments(lines[i + 1]);
+          if (aligns !== null) {
+            const headerCells = splitTableRow(line);
+            i += 2;
+            const bodyRows = [];
+            while (
+              i < lines.length &&
+              lines[i].includes("|") &&
+              !/^\s*$/.test(lines[i]) &&
+              !/^\s*```/.test(lines[i])
+            ) {
+              bodyRows.push(splitTableRow(lines[i]));
+              i++;
+            }
+            blocks.push({ html: renderTableBlock(headerCells, aligns, bodyRows), isRich: true });
+            continue;
+          }
+        }
+
+        // Display math block $$ ... $$ (handles partial/unclosed blocks safely)
+        if (/^\s*\$\$/.test(line)) {
+          const singleLineMath = line.match(/^\s*\$\$(.+)\$\$\s*$/);
+          if (singleLineMath) {
+            blocks.push({ html: renderCodeBlock("math", singleLineMath[1].trim()), isRich: true });
+            i++;
+            continue;
+          }
+          const mathLines = [line.replace(/^\s*\$\$/, "")];
+          i++;
+          while (i < lines.length && !/\$\$\s*$/.test(lines[i])) {
+            mathLines.push(lines[i]);
+            i++;
+          }
+          if (i < lines.length) {
+            mathLines.push(lines[i].replace(/\$\$\s*$/, ""));
+            i++;
+          }
+          const mathBody = mathLines.join("\n").trim();
+          if (mathBody) {
+            blocks.push({ html: renderCodeBlock("math", mathBody), isRich: true });
+          } else {
+            blocks.push({ html: `<p><code class="inline-code">$$</code></p>`, isRich: false });
+          }
+          continue;
+        }
+
+        // Headings (# through ######, including partial "####" or "#### " mid-stream)
+        const headingMatch = line.match(/^(#{1,6})(?:\s+(.*))?$/);
+        if (headingMatch) {
+          const level = headingMatch[1].length;
+          const content = (headingMatch[2] || "").trim();
+          blocks.push({
+            html: content ? `<h${level}>${renderInlineMarkdown(content)}</h${level}>` : `<p>${escapeHtml(line)}</p>`,
+            isRich: false
+          });
+          i++;
+          continue;
+        }
+
+        if (/^---+$/.test(line.trim())) {
+          blocks.push({ html: "<hr />", isRich: true });
+          i++;
+          continue;
+        }
+
+        if (/^>\s?/.test(line)) {
+          const quoteLines = [];
+          while (i < lines.length && /^>\s?/.test(lines[i])) {
+            quoteLines.push(lines[i].replace(/^>\s?/, ""));
+            i++;
+          }
+          blocks.push({ html: `<blockquote>${quoteLines.map(renderInlineMarkdown).join("<br />")}</blockquote>`, isRich: false });
+          continue;
+        }
+
+        if (/^\s*[-*]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+            items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*[-*]\s+/, ""))}</li>`);
+            i++;
+          }
+          blocks.push({ html: `<ul>${items.join("")}</ul>`, isRich: false });
+          continue;
+        }
+
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(`<li>${renderInlineMarkdown(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+            i++;
+          }
+          blocks.push({ html: `<ol>${items.join("")}</ol>`, isRich: false });
+          continue;
+        }
+
+        const paraLines = [];
+        do {
+          paraLines.push(lines[i]);
+          i++;
+        } while (i < lines.length && !isBlockStart(lines[i], lines[i + 1]));
+
+        blocks.push({ html: `<p>${paraLines.map(renderInlineMarkdown).join("<br />")}</p>`, isRich: false });
+
+        // Mathematical guarantee against any stalled cursor
+        if (i === startI) {
+          i++;
+        }
+      }
+
+      return blocks;
+    }
+
+    function renderMarkdown(raw) {
+      return renderMarkdownBlocks(raw).map((b) => b.html).join("");
+    }
+
+    function applyTokenFadeTail(rootEl, charCount) {
+      if (!rootEl || charCount <= 0) return;
+      const walker = document.createTreeWalker ? document.createTreeWalker(rootEl, 4 /* NodeFilter.SHOW_TEXT */) : null;
+      if (!walker) return;
+      let lastTextNode = null;
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.length > 0) {
+          lastTextNode = node;
+        }
+      }
+      if (!lastTextNode || !lastTextNode.parentNode) return;
+      const text = lastTextNode.nodeValue;
+      const count = Math.min(charCount, text.length);
+      if (count <= 0) return;
+
+      const splitAt = text.length - count;
+      const headText = text.slice(0, splitAt);
+      const tailText = text.slice(splitAt);
+      const parent = lastTextNode.parentNode;
+
+      if (headText) {
+        lastTextNode.nodeValue = headText;
+      } else {
+        parent.removeChild(lastTextNode);
+      }
+
+      const span = document.createElement("span");
+      span.className = "token-fade";
+      span.textContent = tailText;
+      parent.appendChild(span);
+    }
+
+    function reconcileStreamingMarkdown(proseBlocksEl, rawText, newlyDrainedCount) {
+      const blocks = renderMarkdownBlocks(rawText);
+      if (!blocks.length) return;
+
+      while (proseBlocksEl.children.length > 0 && !proseBlocksEl.children[0].hasAttribute("data-block-idx")) {
+        proseBlocksEl.innerHTML = "";
+      }
+
+      while (proseBlocksEl.children.length > blocks.length) {
+        proseBlocksEl.lastElementChild.remove();
+      }
+
+      for (let idx = 0; idx < blocks.length; idx++) {
+        const blk = blocks[idx];
+        const isLast = idx === blocks.length - 1;
+        let slot = proseBlocksEl.children[idx];
+
+        if (!slot) {
+          slot = document.createElement("div");
+          slot.setAttribute("data-block-idx", String(idx));
+          proseBlocksEl.appendChild(slot);
+        }
+
+        if (slot._cachedHtml !== blk.html) {
+          slot._cachedHtml = blk.html;
+          slot.innerHTML = blk.html;
+          if (isLast && !blk.isRich && newlyDrainedCount > 0) {
+            applyTokenFadeTail(slot, newlyDrainedCount);
+          }
+        }
+      }
+    }
+
+    function updateStreamCaret(proseEl, proseBlocksEl, streamCaretEl) {
+      if (!proseEl || !proseBlocksEl || !streamCaretEl) return;
+      if (typeof proseEl.getBoundingClientRect !== "function") return;
+
+      const walker = document.createTreeWalker ? document.createTreeWalker(proseBlocksEl, 4 /* NodeFilter.SHOW_TEXT */) : null;
+      let lastTextNode = null;
+      if (walker) {
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.nodeValue && n.nodeValue.length > 0) {
+            lastTextNode = n;
+          }
+        }
+      }
+
+      const marker = document.createElement("span");
+      marker.className = "caret-marker";
+      marker.textContent = "\u200b";
+
+      if (lastTextNode && lastTextNode.parentNode) {
+        lastTextNode.parentNode.appendChild(marker);
+      } else if (proseBlocksEl.lastElementChild) {
+        proseBlocksEl.lastElementChild.appendChild(marker);
+      } else {
+        proseBlocksEl.appendChild(marker);
+      }
+
+      if (typeof marker.getBoundingClientRect === "function") {
+        const proseRect = proseEl.getBoundingClientRect();
+        const markerRect = marker.getBoundingClientRect();
+        const x = Math.max(0, markerRect.left - proseRect.left + 1);
+        const y = Math.max(0, markerRect.top - proseRect.top + Math.max(0, (markerRect.height - 17) / 2));
+        streamCaretEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        streamCaretEl.classList.add("visible");
+      }
+
+      marker.remove();
+    }
+
+    function renderEmptyState() {
+      if (streamEl.children.length > 0) return;
+      const box = document.createElement("div");
+      box.className = "empty-state";
+      box.innerHTML = `
+        <h1>Gemma 4 Local</h1>
+        <div class="empty-subtitle">by disaster · 100% Offline on Apple Silicon</div>
+        <p>Running strictly offline at <code>localhost:11434</code> with <code>num_ctx 4096</code> and <code>temperature 0.3</code>. Pick a starter prompt or type below.</p>
+        <div class="chips">
+          <button type="button" class="chip">Explain Metal GPU vs CPU inference</button>
+          <button type="button" class="chip">Write a quick Python script to test Ollama</button>
+          <button type="button" class="chip">Give me 3 concise productivity tips</button>
+        </div>
+        <p class="empty-note">Auto-loads into Apple Silicon memory on startup · Unload anytime in Settings &#9881;</p>
+      `;
+      box.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          if (isGenerating || isPullingModel) return;
+          sendMessage(chip.textContent);
+        });
+      });
+      streamEl.appendChild(box);
+    }
+
+    function clearEmptyState() {
+      const empty = streamEl.querySelector(".empty-state");
+      if (empty) empty.remove();
+    }
+
+    function formatTurnIndex(n) {
+      return `#${String(n).padStart(2, "0")}`;
+    }
+
+    function renderAttachmentStrip(statusText = "") {
+      if (!pendingAttachments.length && !statusText) {
+        attachmentStripEl.hidden = true;
+        attachmentStripEl.innerHTML = "";
+        return;
+      }
+      attachmentStripEl.hidden = false;
+      attachmentStripEl.innerHTML = "";
+
+      for (const item of pendingAttachments) {
+        const card = document.createElement("div");
+        card.className = "attach-thumb";
+
+        const img = document.createElement("img");
+        img.src = item.previewUrl;
+        img.alt = item.name || "Attachment";
+        card.appendChild(img);
+
+        if (item.kind === "video") {
+          const badge = document.createElement("span");
+          badge.className = "attach-badge";
+          badge.textContent = `${item.frames.length}f`;
+          card.appendChild(badge);
+        }
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "attach-remove";
+        rmBtn.setAttribute("aria-label", "Remove attachment");
+        rmBtn.textContent = "×";
+        rmBtn.addEventListener("click", () => {
+          const idx = pendingAttachments.findIndex((a) => a.id === item.id);
+          if (idx !== -1) {
+            pendingAttachments.splice(idx, 1);
+            renderAttachmentStrip();
+            updateComposerState();
+          }
+        });
+        card.appendChild(rmBtn);
+        attachmentStripEl.appendChild(card);
+      }
+
+      if (statusText) {
+        const note = document.createElement("span");
+        note.className = "attach-status";
+        note.textContent = statusText;
+        attachmentStripEl.appendChild(note);
+      }
+    }
+
+    function resizeImageToJpeg(file, maxEdge = 1024, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            const scale = Math.min(1, maxEdge / Math.max(w, h));
+            const targetW = Math.max(1, Math.round(w * scale));
+            const targetH = Math.max(1, Math.round(h * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const base64 = dataUrl.split(",")[1] || "";
+            resolve({
+              id: ++attachmentCounter,
+              kind: "image",
+              name: file.name || "image.jpg",
+              previewUrl: dataUrl,
+              frames: [{ base64, dataUrl }]
+            });
+          } catch (err) {
+            reject(err);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error(`Could not decode image: ${file.name || "clipboard"}`));
+        };
+        img.src = url;
+      });
+    }
+
+    function extractVideoKeyframes(file, maxFrames = 4, maxWidth = 768, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+
+        const cleanup = () => {
+          video.removeAttribute("src");
+          video.load();
+          URL.revokeObjectURL(url);
+        };
+
+        const seekTo = (timeSec) => new Promise((resSeek) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              resSeek();
+            }
+          }, 2500);
+          video.onseeked = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              resSeek();
+            }
+          };
+          video.currentTime = timeSec;
+        });
+
+        video.onloadeddata = async () => {
+          try {
+            const vw = video.videoWidth || 640;
+            const vh = video.videoHeight || 360;
+            const scale = Math.min(1, maxWidth / vw);
+            const targetW = Math.max(1, Math.round(vw * scale));
+            const targetH = Math.max(1, Math.round(vh * scale));
+
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+
+            const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+            const sampleTimes = [];
+            if (duration <= 0.4) {
+              sampleTimes.push(0);
+            } else {
+              const count = Math.min(maxFrames, 4);
+              for (let k = 0; k < count; k++) {
+                const frac = count === 1 ? 0.5 : 0.1 + (0.8 * k) / (count - 1);
+                sampleTimes.push(Math.min(Math.max(0.05, duration * frac), Math.max(0.05, duration - 0.05)));
+              }
+            }
+
+            const frames = [];
+            for (const t of sampleTimes) {
+              await seekTo(t);
+              ctx.drawImage(video, 0, 0, targetW, targetH);
+              const dataUrl = canvas.toDataURL("image/jpeg", quality);
+              const base64 = dataUrl.split(",")[1] || "";
+              if (base64) {
+                frames.push({ base64, dataUrl });
+              }
+            }
+
+            if (!frames.length) {
+              throw new Error("No video frames could be sampled");
+            }
+
+            resolve({
+              id: ++attachmentCounter,
+              kind: "video",
+              name: file.name || "video.mp4",
+              previewUrl: frames[0].dataUrl,
+              frames
+            });
+          } catch (err) {
+            reject(err);
+          } finally {
+            cleanup();
+          }
+        };
+
+        video.onerror = () => {
+          cleanup();
+          reject(new Error(`Could not load video: ${file.name || "video"}`));
+        };
+
+        video.src = url;
+      });
+    }
+
+    function isAcceptedImage(file) {
+      if (ACCEPTED_IMAGE_TYPES.includes(file.type)) return true;
+      return /\.(png|jpe?g|webp)$/i.test(file.name || "");
+    }
+
+    function isAcceptedVideo(file) {
+      if (ACCEPTED_VIDEO_TYPES.includes(file.type)) return true;
+      return /\.(mp4|mov|webm)$/i.test(file.name || "");
+    }
+
+    async function handleIncomingFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => isAcceptedImage(f) || isAcceptedVideo(f));
+      if (!files.length) return;
+
+      isProcessingMedia = true;
+      updateComposerState();
+
+      for (const file of files) {
+        try {
+          if (isAcceptedVideo(file)) {
+            renderAttachmentStrip(`Sampling frames from ${file.name || "video"}...`);
+            const item = await extractVideoKeyframes(file);
+            pendingAttachments.push(item);
+          } else {
+            renderAttachmentStrip(`Preparing ${file.name || "image"}...`);
+            const item = await resizeImageToJpeg(file);
+            pendingAttachments.push(item);
+          }
+        } catch (err) {
+          renderAttachmentStrip(err.message);
+          await new Promise((r) => setTimeout(r, 1800));
+        }
+      }
+
+      isProcessingMedia = false;
+      renderAttachmentStrip();
+      updateComposerState();
+      inputEl.focus();
+    }
+
+    function isNearBottom(threshold = 96) {
+      return scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight <= threshold;
+    }
+
+    function scrollStreamToBottom(smooth = true) {
+      if (typeof scrollArea.scrollTo === "function") {
+        scrollArea.scrollTo({
+          top: scrollArea.scrollHeight,
+          behavior: smooth ? "smooth" : "auto"
+        });
+      } else {
+        scrollArea.scrollTop = scrollArea.scrollHeight;
+      }
+    }
+
+    function appendUserEntry(prompt, attachments = []) {
+      clearEmptyState();
+      const shouldScroll = isNearBottom();
+      const entry = document.createElement("section");
+      entry.className = "entry entry-user";
+
+      const label = document.createElement("div");
+      label.className = "user-label";
+      label.textContent = "You";
+
+      const body = document.createElement("div");
+      body.className = "user-pill";
+
+      if (attachments.length) {
+        const grid = document.createElement("div");
+        grid.className = "user-media-grid";
+        for (const item of attachments) {
+          const wrap = document.createElement("div");
+          wrap.className = "user-media-item";
+          const img = document.createElement("img");
+          img.src = item.previewUrl;
+          img.alt = item.name || "Attachment";
+          wrap.appendChild(img);
+          if (item.kind === "video") {
+            const tag = document.createElement("span");
+            tag.className = "user-media-tag";
+            tag.textContent = `${item.frames.length} frames`;
+            wrap.appendChild(tag);
+          }
+          grid.appendChild(wrap);
+        }
+        body.appendChild(grid);
+      }
+
+      if (prompt) {
+        const textDiv = document.createElement("div");
+        textDiv.textContent = prompt;
+        body.appendChild(textDiv);
+      }
+
+      entry.appendChild(label);
+      entry.appendChild(body);
+      streamEl.appendChild(entry);
+      if (shouldScroll) {
+        scrollStreamToBottom(true);
+      }
+    }
+
+    function appendAssistantEntry() {
+      clearEmptyState();
+      const shouldScroll = isNearBottom();
+      const entry = document.createElement("section");
+      entry.className = "entry entry-assistant";
+
+      const header = document.createElement("div");
+      header.className = "assistant-header";
+      header.innerHTML = `<span class="assistant-pill">Gemma 4</span>`;
+
+      const prose = document.createElement("div");
+      prose.className = "prose";
+
+      const proseBlocks = document.createElement("div");
+      proseBlocks.className = "prose-blocks";
+      proseBlocks.innerHTML = `<span class="thinking-indicator">Thinking…</span>`;
+
+      const streamCaret = document.createElement("div");
+      streamCaret.className = "stream-caret";
+      streamCaret.setAttribute("aria-hidden", "true");
+
+      prose.appendChild(proseBlocks);
+      prose.appendChild(streamCaret);
+
+      const telemetry = document.createElement("div");
+      telemetry.className = "telemetry-footer";
+
+      entry.appendChild(header);
+      entry.appendChild(prose);
+      entry.appendChild(telemetry);
+      streamEl.appendChild(entry);
+      if (shouldScroll) {
+        scrollStreamToBottom(true);
+      }
+      return { prose, proseBlocks, streamCaret, telemetry };
+    }
+
+    function formatDurationSec(ms) {
+      if (typeof ms !== "number" || !Number.isFinite(ms)) return "—";
+      return `${(ms / 1000).toFixed(2)}s`;
+    }
+
+    function renderTelemetry(telemetryEl, stats) {
+      if (!stats) {
+        telemetryEl.textContent = "";
+        return;
+      }
+      const parts = [];
+      if (typeof stats.speed === "number") {
+        parts.push(`${stats.speed.toFixed(1)} tok/s`);
+      }
+      if (typeof stats.totalTokens === "number") {
+        parts.push(`${stats.totalTokens.toLocaleString()} tokens`);
+      }
+      if (stats.stateLabel) {
+        parts.push(stats.stateLabel);
+      }
+      telemetryEl.textContent = parts.join(" · ");
+    }
+
+    function abortGeneration() {
+      if (activeAbortController) {
+        activeAbortController.abort();
+      }
+    }
+
+    async function sendMessage(promptText, attachments = []) {
+      if (isGenerating || isPullingModel || isProcessingMedia) return;
+
+      turnCounter += 1;
+      const currentTurn = turnCounter;
+      const modelUsed = activeModel;
+
+      const images = [];
+      const videoNotes = [];
+      for (const att of attachments) {
+        for (const frame of att.frames) {
+          images.push(frame.base64);
+        }
+        if (att.kind === "video") {
+          videoNotes.push(`[${att.frames.length} frames sampled from video]`);
+        }
+      }
+
+      const displayPrompt = promptText.trim();
+      let apiContent = displayPrompt;
+      if (videoNotes.length) {
+        const prefix = videoNotes.join(" ");
+        apiContent = displayPrompt ? `${prefix}\n\n${displayPrompt}` : prefix;
+      }
+
+      appendUserEntry(displayPrompt, attachments);
+      const userMsg = { role: "user", content: apiContent };
+      if (images.length) {
+        userMsg.images = images;
+      }
+      history.push(userMsg);
+      history[0].content = buildSystemMessage();
+
+      const { prose, proseBlocks, streamCaret, telemetry } = appendAssistantEntry();
+
+      isGenerating = true;
+      activeAbortController = new AbortController();
+      syncSnowAnimation();
+      updateComposerState();
+      renderConnectionAndResidencyStatus();
+
+      const reqStartMs = performance.now();
+      let ttftMs = null;
+      let fullReply = "";
+      let displayedReply = "";
+      let streamQueue = "";
+      let networkDone = false;
+      let finalChunk = null;
+      let rafId = null;
+      let resolveDrain = null;
+      let lastRenderedHeight = 0;
+
+      const drainStep = () => {
+        rafId = null;
+        if (activeAbortController?.signal?.aborted) {
+          if (resolveDrain) {
+            const doneFn = resolveDrain;
+            resolveDrain = null;
+            doneFn();
+          }
+          return;
+        }
+
+        if (streamQueue.length > 0) {
+          let take = Math.max(2, Math.ceil(streamQueue.length * 0.3));
+          if (take < streamQueue.length) {
+            const code = streamQueue.charCodeAt(take - 1);
+            if (code >= 0xd800 && code <= 0xdbff) {
+              take += 1;
+            }
+          }
+          const slice = streamQueue.slice(0, take);
+          streamQueue = streamQueue.slice(take);
+          displayedReply += slice;
+
+          const nearBottom = isNearBottom();
+          reconcileStreamingMarkdown(proseBlocks, displayedReply, slice.length);
+          updateStreamCaret(prose, proseBlocks, streamCaret);
+          if (nearBottom && scrollArea.scrollHeight !== lastRenderedHeight) {
+            lastRenderedHeight = scrollArea.scrollHeight;
+            scrollStreamToBottom(true);
+          }
+        }
+
+        if (streamQueue.length > 0) {
+          rafId = requestAnimationFrame(drainStep);
+        } else if (networkDone && resolveDrain) {
+          const doneFn = resolveDrain;
+          resolveDrain = null;
+          doneFn();
+        }
+      };
+
+      const scheduleDrain = () => {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(drainStep);
+      };
+
+      const waitForQueueDrain = () => {
+        if (streamQueue.length === 0 && rafId === null) {
+          return Promise.resolve();
+        }
+        return new Promise((resolve) => {
+          resolveDrain = resolve;
+          scheduleDrain();
+        });
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: activeAbortController.signal,
+          body: JSON.stringify({
+            model: modelUsed,
+            messages: history,
+            options: CHAT_OPTIONS,
+            stream: true,
+            keep_alive: "20m"
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        isOffline = false;
+        isModelLoaded = true;
+        loadedDetailText = "Loaded · 20m";
+        renderConnectionAndResidencyStatus();
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        const handleChunk = (line) => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          let chunk;
+          try {
+            chunk = JSON.parse(trimmed);
+          } catch {
+            return;
+          }
+          if (chunk.error) throw new Error(chunk.error);
+
+          if (chunk.message?.thinking && !fullReply && !displayedReply) {
+            if (ttftMs === null) {
+              ttftMs = performance.now() - reqStartMs;
+            }
+            proseBlocks.innerHTML = `<span class="thinking-indicator">Thinking…</span>`;
+          }
+
+          if (chunk.message?.content) {
+            if (ttftMs === null) {
+              ttftMs = performance.now() - reqStartMs;
+            }
+            fullReply += chunk.message.content;
+            streamQueue += chunk.message.content;
+            scheduleDrain();
+          }
+
+          if (chunk.done) {
+            finalChunk = chunk;
+          }
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) handleChunk(line);
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) handleChunk(buffer);
+
+        networkDone = true;
+        await waitForQueueDrain();
+
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        streamCaret.classList.remove("visible");
+        const nearBottomFinal = isNearBottom();
+        proseBlocks.innerHTML = fullReply ? renderMarkdown(fullReply) : "<p><em>(Empty response)</em></p>";
+        if (nearBottomFinal) {
+          scrollStreamToBottom(true);
+        }
+
+        const evalTokens = typeof finalChunk?.eval_count === "number" ? finalChunk.eval_count : null;
+        const promptTokens = typeof finalChunk?.prompt_eval_count === "number" ? finalChunk.prompt_eval_count : null;
+        const totalTokens = evalTokens !== null || promptTokens !== null
+          ? (evalTokens || 0) + (promptTokens || 0)
+          : null;
+        const speed = finalChunk?.eval_count > 0 && finalChunk?.eval_duration > 0
+          ? finalChunk.eval_count / (finalChunk.eval_duration / 1e9)
+          : null;
+
+        const telemetrySummary = { speed, totalTokens, promptTokens, evalTokens, ttftMs };
+        renderTelemetry(telemetry, telemetrySummary);
+
+        history.push({ role: "assistant", content: fullReply });
+        sessionTurns.push({
+          turn: currentTurn,
+          model: modelUsed,
+          prompt: apiContent || "(media)",
+          response: fullReply,
+          telemetry: telemetrySummary
+        });
+
+        await syncLoadedState();
+      } catch (err) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        streamQueue = "";
+        if (resolveDrain) {
+          const doneFn = resolveDrain;
+          resolveDrain = null;
+          doneFn();
+        }
+        streamCaret.classList.remove("visible");
+        if (err.name === "AbortError") {
+          const stoppedText = displayedReply || fullReply;
+          proseBlocks.innerHTML = stoppedText
+            ? renderMarkdown(stoppedText)
+            : "";
+          renderTelemetry(telemetry, { stateLabel: "Stopped" });
+          if (stoppedText) {
+            history.push({ role: "assistant", content: stoppedText });
+            sessionTurns.push({
+              turn: currentTurn,
+              model: modelUsed,
+              prompt: apiContent || "(media)",
+              response: stoppedText,
+              telemetry: { ttftMs, stateLabel: "Stopped" }
+            });
+          }
+          await syncLoadedState();
+        } else {
+          proseBlocks.innerHTML = `<p>Error: ${escapeHtml(err.message)}. Check that Ollama is running (<code>setup.command</code>).</p>`;
+          renderTelemetry(telemetry, { stateLabel: "Failed" });
+          await checkConnection({ skipAutoPull: true, autoWarm: false });
+        }
+      } finally {
+        isGenerating = false;
+        activeAbortController = null;
+        renderConnectionAndResidencyStatus();
+        updateComposerState();
+        syncSnowAnimation();
+        inputEl.focus();
+      }
+    }
+
+    function exportMarkdownSession() {
+      const lines = [
+        `# Gemma 4 Local Session`,
+        ``,
+        `- **Model:** \`${activeModel}\``,
+        `- **System Prompt:** ${history[0].content}`,
+        ``
+      ];
+
+      if (!sessionTurns.length) {
+        lines.push("_No completed turns in this session yet._");
+      } else {
+        for (const t of sessionTurns) {
+          lines.push(`---`, ``, `## Turn ${formatTurnIndex(t.turn)} — User`, ``, t.prompt, ``);
+          lines.push(`## Turn ${formatTurnIndex(t.turn)} — ${t.model}`, ``, t.response || "_(Empty)_", ``);
+          const meta = [];
+          if (typeof t.telemetry?.speed === "number") meta.push(`${t.telemetry.speed.toFixed(1)} tok/s`);
+          if (typeof t.telemetry?.totalTokens === "number") meta.push(`${t.telemetry.totalTokens} tokens`);
+          if (typeof t.telemetry?.ttftMs === "number") meta.push(`TTFT ${formatDurationSec(t.telemetry.ttftMs)}`);
+          if (meta.length) lines.push(`> Telemetry: ${meta.join(" · ")}`, ``);
+        }
+      }
+
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+      a.href = url;
+      a.download = `gemma4-session-${stamp}.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    streamEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".copy-code-btn");
+      if (!btn) return;
+      const codeBlock = btn.closest(".code-block");
+      if (!codeBlock) return;
+      const codeText = Array.from(codeBlock.querySelectorAll(".code-txt"))
+        .map((el) => el.textContent)
+        .join("\n");
+      try {
+        await navigator.clipboard.writeText(codeText);
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+      } catch {
+        btn.textContent = "Failed";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+      }
+    });
+
+    // Composer Mirror Overlay, 75ms Per-Letter Fade, and Gliding Smooth Caret
+    let prevComposerValue = inputEl.value || "";
+    let composerFadeWindows = [];
+    let composerCollapseTimer = null;
+    let caretIdleTimer = null;
+    let caretMarkerNode = null;
+    let lastMirrorSignature = "";
+
+    function pruneExpiredFadeWindows(now) {
+      composerFadeWindows = composerFadeWindows.filter((w) => w.expiresAt > now);
+    }
+
+    function recordComposerInsertion(nextVal) {
+      const prevVal = prevComposerValue;
+      const now = performance.now();
+      pruneExpiredFadeWindows(now);
+
+      if (nextVal !== prevVal) {
+        let prefix = 0;
+        const minLen = Math.min(prevVal.length, nextVal.length);
+        while (prefix < minLen && prevVal[prefix] === nextVal[prefix]) {
+          prefix++;
+        }
+
+        let suffix = 0;
+        while (
+          suffix < minLen - prefix &&
+          prevVal[prevVal.length - 1 - suffix] === nextVal[nextVal.length - 1 - suffix]
+        ) {
+          suffix++;
+        }
+
+        const insertedStart = prefix;
+        const insertedEnd = nextVal.length - suffix;
+        const removedLen = (prevVal.length - suffix) - prefix;
+        const insertedLen = insertedEnd - insertedStart;
+        const delta = insertedLen - removedLen;
+
+        // Shift existing active windows to keep indices valid after edits
+        const shifted = [];
+        for (const w of composerFadeWindows) {
+          if (w.end <= prefix) {
+            shifted.push(w);
+          } else if (w.start >= prevVal.length - suffix) {
+            shifted.push({ start: w.start + delta, end: w.end + delta, expiresAt: w.expiresAt });
+          }
+        }
+        composerFadeWindows = shifted;
+
+        if (insertedLen > 0 && insertedLen <= 64) {
+          composerFadeWindows.push({
+            start: insertedStart,
+            end: insertedEnd,
+            expiresAt: now + 95
+          });
+        }
+      }
+
+      prevComposerValue = nextVal;
+
+      if (composerCollapseTimer !== null) {
+        clearTimeout(composerCollapseTimer);
+        composerCollapseTimer = null;
+      }
+      if (composerFadeWindows.length > 0) {
+        composerCollapseTimer = setTimeout(() => {
+          composerCollapseTimer = null;
+          pruneExpiredFadeWindows(performance.now());
+          renderComposerMirror(false);
+        }, 105);
+      }
+    }
+
+    function appendMirrorSlice(parent, str, isFading) {
+      if (!str) return;
+      if (!isFading) {
+        parent.appendChild(document.createTextNode(str));
+        return;
+      }
+      for (let idx = 0; idx < str.length; idx++) {
+        let ch = str[idx];
+        const code = str.charCodeAt(idx);
+        if (code >= 0xd800 && code <= 0xdbff && idx + 1 < str.length) {
+          ch += str[++idx];
+        }
+        if (ch === "\n") {
+          parent.appendChild(document.createTextNode(ch));
+        } else {
+          const span = document.createElement("span");
+          span.className = /\s/.test(ch) ? "char-in-ws" : "char-in";
+          span.textContent = ch;
+          parent.appendChild(span);
+        }
+      }
+    }
+
+    function renderComposerMirror(keepActiveFades = true) {
+      if (!inputMirrorEl) return;
+      const val = inputEl.value || "";
+      const now = performance.now();
+      if (!keepActiveFades) {
+        pruneExpiredFadeWindows(now);
+      }
+
+      const caretPos = Math.max(
+        0,
+        Math.min(val.length, typeof inputEl.selectionEnd === "number" ? inputEl.selectionEnd : val.length)
+      );
+
+      // Build sorted non-overlapping fade intervals
+      const activeWins = composerFadeWindows
+        .filter((w) => w.expiresAt > now && w.end > w.start)
+        .sort((a, b) => a.start - b.start);
+
+      const sig = `${val}\0${caretPos}\0${activeWins.map((w) => `${w.start}:${w.end}:${w.expiresAt}`).join(",")}`;
+      if (sig === lastMirrorSignature) {
+        inputMirrorEl.scrollTop = inputEl.scrollTop;
+        positionSmoothCaret();
+        return;
+      }
+      lastMirrorSignature = sig;
+
+      const frag = document.createDocumentFragment();
+      let cursor = 0;
+
+      const emitRange = (start, end) => {
+        if (end <= start) return;
+        let pos = start;
+        for (const w of activeWins) {
+          if (w.end <= pos) continue;
+          if (w.start >= end) break;
+          if (w.start > pos) {
+            appendMirrorSlice(frag, val.slice(pos, Math.min(w.start, end)), false);
+            pos = Math.min(w.start, end);
+          }
+          const fadeEnd = Math.min(w.end, end);
+          if (fadeEnd > pos) {
+            appendMirrorSlice(frag, val.slice(pos, fadeEnd), true);
+            pos = fadeEnd;
+          }
+        }
+        if (pos < end) {
+          appendMirrorSlice(frag, val.slice(pos, end), false);
+        }
+      };
+
+      emitRange(cursor, caretPos);
+
+      const marker = document.createElement("span");
+      marker.className = "caret-marker";
+      marker.textContent = "\u200b";
+      frag.appendChild(marker);
+      caretMarkerNode = marker;
+
+      emitRange(caretPos, val.length);
+
+      // Preserve trailing empty line height after Shift+Enter
+      if (val.endsWith("\n")) {
+        frag.appendChild(document.createTextNode("\u200b"));
+      }
+
+      inputMirrorEl.innerHTML = "";
+      inputMirrorEl.appendChild(frag);
+      inputMirrorEl.scrollTop = inputEl.scrollTop;
+      positionSmoothCaret();
+    }
+
+    function positionSmoothCaret() {
+      if (!smoothCaretEl || !caretMarkerNode) return;
+      const isFocused = document.activeElement === inputEl;
+      const hasRangeSelection =
+        typeof inputEl.selectionStart === "number" &&
+        typeof inputEl.selectionEnd === "number" &&
+        inputEl.selectionStart !== inputEl.selectionEnd;
+
+      if (!isFocused || hasRangeSelection) {
+        smoothCaretEl.classList.remove("visible", "idle");
+        return;
+      }
+
+      const x = caretMarkerNode.offsetLeft;
+      const y = caretMarkerNode.offsetTop - inputEl.scrollTop + 2; // centered in 22px line-height
+      smoothCaretEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      smoothCaretEl.classList.add("visible");
+    }
+
+    function markComposerActive() {
+      if (!smoothCaretEl) return;
+      smoothCaretEl.classList.remove("idle");
+      if (caretIdleTimer !== null) {
+        clearTimeout(caretIdleTimer);
+      }
+      caretIdleTimer = setTimeout(() => {
+        caretIdleTimer = null;
+        if (document.activeElement === inputEl) {
+          smoothCaretEl.classList.add("idle");
+        }
+      }, 450);
+    }
+
+    function autoResizeInput() {
+      inputEl.style.height = "auto";
+      inputEl.style.height = `${Math.min(inputEl.scrollHeight, 180)}px`;
+      if (inputMirrorEl) {
+        inputMirrorEl.scrollTop = inputEl.scrollTop;
+      }
+    }
+
+    const syncInputAndComposer = () => {
+      recordComposerInsertion(inputEl.value || "");
+      autoResizeInput();
+      renderComposerMirror(true);
+      markComposerActive();
+      updateComposerState();
+    };
+
+    const syncCaretOnly = () => {
+      renderComposerMirror(true);
+      markComposerActive();
+    };
+
+    attachBtn.addEventListener("click", () => {
+      if (isGenerating || isPullingModel || isProcessingMedia) return;
+      fileInputEl.click();
+    });
+
+    fileInputEl.addEventListener("change", () => {
+      if (fileInputEl.files && fileInputEl.files.length) {
+        handleIncomingFiles(fileInputEl.files);
+      }
+      fileInputEl.value = "";
+    });
+
+    inputEl.addEventListener("paste", (e) => {
+      const items = Array.from(e.clipboardData?.items || []);
+      const mediaFiles = items
+        .filter((item) => item.kind === "file" && (item.type.startsWith("image/") || item.type.startsWith("video/")))
+        .map((item) => item.getAsFile())
+        .filter(Boolean);
+      if (mediaFiles.length) {
+        e.preventDefault();
+        handleIncomingFiles(mediaFiles);
+        return;
+      }
+      setTimeout(syncInputAndComposer, 0);
+    });
+
+    let dragDepth = 0;
+    document.addEventListener("dragenter", (e) => {
+      if (e.dataTransfer?.types?.includes("Files")) {
+        dragDepth++;
+        formEl.classList.add("is-dragover");
+      }
+    });
+    document.addEventListener("dragover", (e) => {
+      if (e.dataTransfer?.types?.includes("Files")) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener("dragleave", () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) {
+        formEl.classList.remove("is-dragover");
+      }
+    });
+    document.addEventListener("drop", (e) => {
+      dragDepth = 0;
+      formEl.classList.remove("is-dragover");
+      const files = e.dataTransfer?.files;
+      if (files && files.length) {
+        e.preventDefault();
+        handleIncomingFiles(files);
+      }
+    });
+
+    inputEl.addEventListener("input", syncInputAndComposer);
+    inputEl.addEventListener("keyup", syncCaretOnly);
+    inputEl.addEventListener("click", syncCaretOnly);
+    inputEl.addEventListener("select", syncCaretOnly);
+    inputEl.addEventListener("scroll", () => {
+      if (inputMirrorEl) inputMirrorEl.scrollTop = inputEl.scrollTop;
+      positionSmoothCaret();
+    });
+    inputEl.addEventListener("cut", () => setTimeout(syncInputAndComposer, 0));
+    inputEl.addEventListener("compositionend", syncInputAndComposer);
+    inputEl.addEventListener("change", syncInputAndComposer);
+    inputEl.addEventListener("focus", () => {
+      renderComposerMirror(true);
+      markComposerActive();
+      updateComposerState();
+    });
+    inputEl.addEventListener("blur", () => {
+      if (caretIdleTimer !== null) {
+        clearTimeout(caretIdleTimer);
+        caretIdleTimer = null;
+      }
+      positionSmoothCaret();
+    });
+    document.addEventListener("selectionchange", () => {
+      if (document.activeElement === inputEl) {
+        syncCaretOnly();
+      }
+    });
+    window.addEventListener("resize", () => {
+      autoResizeInput();
+      renderComposerMirror(true);
+    });
+    window.addEventListener("pageshow", syncInputAndComposer);
+    document.addEventListener("DOMContentLoaded", () => {
+      renderComposerMirror(false);
+      updateComposerState();
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        const hasContent = inputEl.value.trim().length > 0 || pendingAttachments.length > 0;
+        if (hasContent && !isGenerating && !isPullingModel && !isProcessingMedia) {
+          formEl.requestSubmit();
+        }
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (isGenerating) {
+          e.preventDefault();
+          abortGeneration();
+        } else if (settingsPopover.classList.contains("open")) {
+          setSettingsOpen(false);
+        }
+      }
+    });
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isGenerating || isPullingModel || isProcessingMedia) return;
+      const text = inputEl.value.trim();
+      if (!text && !pendingAttachments.length) return;
+      const attached = pendingAttachments.splice(0, pendingAttachments.length);
+      renderAttachmentStrip();
+      inputEl.value = "";
+      prevComposerValue = "";
+      composerFadeWindows = [];
+      autoResizeInput();
+      renderComposerMirror(false);
+      updateComposerState();
+      sendMessage(text, attached);
+    });
+
+    stopBtn.addEventListener("click", abortGeneration);
+
+    modelSelect.addEventListener("change", () => {
+      setActiveModel(modelSelect.value || DEFAULT_MODEL);
+      syncLoadedState();
+      updateComposerState();
+    });
+
+    toggleBtn.addEventListener("click", toggleModelLoad);
+
+    clearBtn.addEventListener("click", () => {
+      if (isGenerating) abortGeneration();
+      history.length = 1;
+      history[0].content = buildSystemMessage();
+      pendingAttachments.length = 0;
+      renderAttachmentStrip();
+      sessionTurns.length = 0;
+      turnCounter = 0;
+      streamEl.innerHTML = "";
+      renderEmptyState();
+      updateComposerState();
+      inputEl.focus();
+    });
+
+    exportBtn.addEventListener("click", exportMarkdownSession);
+
+    renderEmptyState();
+    renderComposerMirror(false);
+    updateComposerState();
+    checkConnection();
+  </script>
+</body>
+</html>
