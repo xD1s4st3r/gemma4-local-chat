@@ -7,7 +7,7 @@
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0b'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='6.5' fill='none' stroke='%232e313a' stroke-width='1.5'/%3E%3Cpath d='M16 7.5L18.4 13.6L24.5 16L18.4 18.4L16 24.5L13.6 18.4L7.5 16L13.6 13.6Z' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='1.6' fill='%23ffffff'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0b'/%3E%3Cpolygon points='16,4.5 26,10.25 26,21.75 16,27.5 6,21.75 6,10.25' fill='none' stroke='%23ffffff' stroke-width='1.75' stroke-linejoin='round'/%3E%3Cline x1='16' y1='16' x2='16' y2='4.5' stroke='%23a1a1aa' stroke-width='1.35' stroke-linecap='round'/%3E%3Cline x1='16' y1='16' x2='26' y2='21.75' stroke='%23a1a1aa' stroke-width='1.35' stroke-linecap='round'/%3E%3Cline x1='16' y1='16' x2='6' y2='21.75' stroke='%23a1a1aa' stroke-width='1.35' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23ffffff'/%3E%3C/svg%3E"
   />
   <style>
     :root,
@@ -1392,11 +1392,21 @@
       flex-shrink: 0;
       color: var(--text);
       display: block;
+      transform-origin: center;
+      transition: opacity 0.2s ease;
+    }
+
+    .brand-icon.is-spinning {
+      animation: brandSlowSpin 6s linear infinite;
+    }
+
+    @keyframes brandSlowSpin {
+      to { transform: rotate(360deg); }
     }
 
     .hero-icon {
-      width: 30px;
-      height: 30px;
+      width: 40px;
+      height: 40px;
       margin-bottom: 12px;
       color: var(--text);
       display: block;
@@ -1412,9 +1422,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 16px;
       opacity: 1;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.45s ease;
     }
 
     .intro-splash.is-leaving {
@@ -1423,38 +1433,42 @@
     }
 
     .intro-logo {
-      width: 56px;
-      height: 56px;
+      width: clamp(76px, 14vmin, 112px);
+      height: clamp(76px, 14vmin, 112px);
       color: var(--text);
-      animation: logoSettle 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: logoSettle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .intro-frame {
-      stroke-dasharray: 104;
-      stroke-dashoffset: 104;
-      animation: drawStroke 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .intro-star {
-      stroke-dasharray: 64;
-      stroke-dashoffset: 64;
+    .intro-hex {
+      stroke-dasharray: 84;
+      stroke-dashoffset: 84;
       fill-opacity: 0;
       animation:
-        drawStroke 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards,
-        fillIn 0.28s ease 0.45s forwards;
+        drawStroke 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards,
+        fillIn 0.45s ease 0.72s forwards;
     }
+
+    .intro-strut {
+      stroke-dasharray: 16;
+      stroke-dashoffset: 16;
+      animation: drawStroke 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intro-strut-1 { animation-delay: 0.45s; }
+    .intro-strut-2 { animation-delay: 0.58s; }
+    .intro-strut-3 { animation-delay: 0.71s; }
 
     .intro-core {
       opacity: 0;
       transform-origin: center;
-      animation: corePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+      animation: corePop 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.92s forwards;
     }
 
     .intro-text {
       text-align: center;
       opacity: 0;
-      transform: translateY(6px);
-      animation: introTextIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+      transform: translateY(8px);
+      animation: introTextIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
     }
 
     .intro-title {
@@ -1503,9 +1517,11 @@
 <body>
   <div id="intro-splash" class="intro-splash" aria-hidden="true">
     <svg class="intro-logo" viewBox="0 0 32 32">
-      <rect class="intro-frame" x="3.5" y="3.5" width="25" height="25" rx="6.5" fill="none" stroke="var(--border-strong)" stroke-width="1.35" />
-      <path class="intro-star" d="M16 7.5L18.4 13.6L24.5 16L18.4 18.4L16 24.5L13.6 18.4L7.5 16L13.6 13.6Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-      <circle class="intro-core" cx="16" cy="16" r="1.5" fill="currentColor" />
+      <polygon class="intro-hex" points="16,4.5 26,10.25 26,21.75 16,27.5 6,21.75 6,10.25" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+      <line class="intro-strut intro-strut-1" x1="16" y1="16" x2="16" y2="4.5" stroke="var(--muted)" stroke-width="1.25" stroke-linecap="round" />
+      <line class="intro-strut intro-strut-2" x1="16" y1="16" x2="26" y2="21.75" stroke="var(--muted)" stroke-width="1.25" stroke-linecap="round" />
+      <line class="intro-strut intro-strut-3" x1="16" y1="16" x2="6" y2="21.75" stroke="var(--muted)" stroke-width="1.25" stroke-linecap="round" />
+      <circle class="intro-core" cx="16" cy="16" r="2" fill="currentColor" />
     </svg>
     <div class="intro-text">
       <div class="intro-title">Gemma 4 Local</div>
@@ -1516,10 +1532,12 @@
   <div class="app">
     <header class="topbar">
       <div class="topbar-left">
-        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="25" height="25" rx="6.5" fill="none" stroke="var(--border-strong)" stroke-width="1.5" />
-          <path d="M16 7.5L18.4 13.6L24.5 16L18.4 18.4L16 24.5L13.6 18.4L7.5 16L13.6 13.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-          <circle cx="16" cy="16" r="1.5" fill="currentColor" />
+        <svg id="header-brand-icon" class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,4.5 26,10.25 26,21.75 16,27.5 6,21.75 6,10.25" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" />
+          <line x1="16" y1="16" x2="16" y2="4.5" stroke="var(--muted)" stroke-width="1.3" stroke-linecap="round" />
+          <line x1="16" y1="16" x2="26" y2="21.75" stroke="var(--muted)" stroke-width="1.3" stroke-linecap="round" />
+          <line x1="16" y1="16" x2="6" y2="21.75" stroke="var(--muted)" stroke-width="1.3" stroke-linecap="round" />
+          <circle cx="16" cy="16" r="2" fill="currentColor" />
         </svg>
         <span id="header-model-badge" class="model-badge">gemma4-local:latest</span>
         <span class="brand-byline">by disaster</span>
@@ -1975,6 +1993,10 @@
     }
 
     function renderConnectionAndResidencyStatus() {
+      const headerBrandIcon = document.getElementById("header-brand-icon");
+      if (headerBrandIcon) {
+        headerBrandIcon.classList.toggle("is-spinning", Boolean(isGenerating));
+      }
       if (isOffline) {
         setStatus("Offline", "offline");
         residencyPillEl.textContent = "Offline";
@@ -2717,9 +2739,11 @@
       box.className = "empty-state";
       box.innerHTML = `
         <svg class="hero-icon" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="25" height="25" rx="6.5" fill="none" stroke="var(--border-strong)" stroke-width="1.4" />
-          <path d="M16 7.5L18.4 13.6L24.5 16L18.4 18.4L16 24.5L13.6 18.4L7.5 16L13.6 13.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-          <circle cx="16" cy="16" r="1.5" fill="currentColor" />
+          <polygon points="16,4.5 26,10.25 26,21.75 16,27.5 6,21.75 6,10.25" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" />
+          <line x1="16" y1="16" x2="16" y2="4.5" stroke="var(--muted)" stroke-width="1.25" stroke-linecap="round" />
+          <line x1="16" y1="16" x2="26" y2="21.75" stroke="var(--muted)" stroke-width="1.25" stroke-linecap="round" />
+          <line x1="16" y1="16" x2="6" y2="21.75" stroke="var(--muted)" stroke-width="1.25" stroke-linecap="round" />
+          <circle cx="16" cy="16" r="2" fill="currentColor" />
         </svg>
         <h1>Gemma 4 Local</h1>
         <div class="empty-subtitle">by disaster · 100% Offline on Apple Silicon</div>
@@ -3780,21 +3804,7 @@
       sessionTurns.length = 0;
       turnCounter = 0;
       streamEl.innerHTML = "";
-      const introSplashEl = document.getElementById("intro-splash");
-    if (introSplashEl) {
-      let dismissed = false;
-      const dismissSplash = () => {
-        if (dismissed) return;
-        dismissed = true;
-        introSplashEl.classList.add("is-leaving");
-        setTimeout(() => introSplashEl.remove(), 380);
-      };
-      setTimeout(dismissSplash, 950);
-      introSplashEl.addEventListener("click", dismissSplash);
-      document.addEventListener("keydown", dismissSplash, { once: true });
-    }
-
-    renderEmptyState();
+      renderEmptyState();
       updateComposerState();
       inputEl.focus();
     });
@@ -3808,9 +3818,9 @@
         if (dismissed) return;
         dismissed = true;
         introSplashEl.classList.add("is-leaving");
-        setTimeout(() => introSplashEl.remove(), 380);
+        setTimeout(() => introSplashEl.remove(), 460);
       };
-      setTimeout(dismissSplash, 950);
+      setTimeout(dismissSplash, 3600);
       introSplashEl.addEventListener("click", dismissSplash);
       document.addEventListener("keydown", dismissSplash, { once: true });
     }
