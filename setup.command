@@ -174,3 +174,7 @@ fi
 echo "Verification passed! Installed to $INSTALL_DIR"
 echo "Opening gemma-chat.html..."
 open "$INSTALL_DIR/gemma-chat.html"
+
+if [[ "${TERM_PROGRAM:-}" == "Apple_Terminal" ]]; then
+  osascript -e 'tell application "Terminal" to close front window' >/dev/null 2>&1 &
+fi
