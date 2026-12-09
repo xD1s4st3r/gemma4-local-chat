@@ -2,9 +2,21 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+INSTALL_DIR="$HOME/Desktop/gemma4-local-chat"
 
-echo "=== Local Gemma 4 Setup (macOS M1/M4 MacBook Air) ==="
+echo "=== Gemma 4 Local Setup (macOS M1/M4 MacBook Air) ==="
 echo ""
+
+if [[ "$SCRIPT_DIR" != "$INSTALL_DIR" ]]; then
+  echo "Installing Gemma 4 Local to $INSTALL_DIR..."
+  mkdir -p "$INSTALL_DIR"
+  for file in gemma-chat.html setup.command update.command Modelfile README.md; do
+    if [[ -f "$SCRIPT_DIR/$file" ]]; then
+      cp -f "$SCRIPT_DIR/$file" "$INSTALL_DIR/$file"
+    fi
+  done
+  chmod +x "$INSTALL_DIR/setup.command" "$INSTALL_DIR/update.command" 2>/dev/null || true
+fi
 
 # Detect Apple Silicon chip and unified memory (no sudo/admin required)
 CHIP_BRAND="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo "Apple Silicon")"
@@ -132,7 +144,7 @@ echo "Pulling $BASE_MODEL (first run downloads model weights)..."
 
 echo ""
 echo "Generating Modelfile ($BASE_MODEL, num_ctx $CTX_SIZE)..."
-cat > "$SCRIPT_DIR/Modelfile" <<EOF
+cat > "$INSTALL_DIR/Modelfile" <<EOF
 FROM $BASE_MODEL
 PARAMETER num_ctx $CTX_SIZE
 PARAMETER temperature 0.3
@@ -140,11 +152,11 @@ SYSTEM "You are Gemma 4, an AI assistant running 100% locally and offline on the
 EOF
 
 echo "Building gemma4-local from Modelfile..."
-"$OLLAMA_BIN" create gemma4-local -f "$SCRIPT_DIR/Modelfile"
+"$OLLAMA_BIN" create gemma4-local -f "$INSTALL_DIR/Modelfile"
 
 echo "Pre-warming gemma4-local:latest into Apple Silicon memory..."
 curl -s "http://localhost:11434/api/generate" -H "Content-Type: application/json" -d '{"model":"gemma4-local:latest","keep_alive":"20m"}' > /dev/null || true
 
 echo ""
-echo "Setup complete! Opening gemma-chat.html..."
-open "$SCRIPT_DIR/gemma-chat.html"
+echo "Setup complete! Installed to $INSTALL_DIR"
+open "$INSTALL_DIR/gemma-chat.html"
