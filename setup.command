@@ -158,5 +158,19 @@ echo "Pre-warming gemma4-local:latest into Apple Silicon memory..."
 curl -s "http://localhost:11434/api/generate" -H "Content-Type: application/json" -d '{"model":"gemma4-local:latest","keep_alive":"20m"}' > /dev/null || true
 
 echo ""
-echo "Setup complete! Installed to $INSTALL_DIR"
+echo "Verifying installation..."
+if ! curl -fsS "http://localhost:11434/api/tags" | grep -q "gemma4-local"; then
+  echo "ERROR: gemma4-local was not found in Ollama /api/tags." >&2
+  exit 1
+fi
+if ! "$OLLAMA_BIN" ps | grep -q "gemma4-local"; then
+  echo "Warning: gemma4-local is installed; it will load on first open."
+fi
+if [[ ! -f "$INSTALL_DIR/gemma-chat.html" ]]; then
+  echo "ERROR: $INSTALL_DIR/gemma-chat.html is missing." >&2
+  exit 1
+fi
+
+echo "Verification passed! Installed to $INSTALL_DIR"
+echo "Opening gemma-chat.html..."
 open "$INSTALL_DIR/gemma-chat.html"
