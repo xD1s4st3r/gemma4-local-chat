@@ -1,18 +1,22 @@
-# Gemma 4 Local — by disaster
+<div align="center">
+  <img src="assets/zero-logo.gif" alt="Zero logo" width="96" />
+  <h1>Z E R O</h1>
+  <p><sub>by disaster</sub></p>
+</div>
 
-100% offline local AI chat for **macOS Apple Silicon** (M1–M4 MacBook Airs), with zero admin/`sudo` required.
+100% offline local AI chat for **macOS Apple Silicon** (M1–M4 MacBook Airs) and desktop GPUs, with zero admin/`sudo` required.
 
 ## Quick Start
 
-1. Unzip and **Right-click `setup.command` → Open**.
-2. It installs onto `~/Desktop/gemma4-local-chat`, sets up Ollama, downloads the model for your Mac, and opens `zero.html`.
+1. Unzip (or download) the folder into `~/ZERO` and **Right-click `setup.command` → Open**.
+2. Setup installs Ollama locally (no admin/`sudo`), configures GPU settings, pulls the right quantized model for your Mac, and opens `zero.html`.
+3. To launch anytime later, open `~/ZERO/zero.html` in your browser.
 
 ## Features
 
-- **100% Offline & Private** — Runs locally on Apple Silicon Metal GPU via `localhost:11434`.
-- **Auto Hardware Tuning** — Selects `gemma4:e2b-it-qat` (4K context) on 8 GB M1s or `gemma4:e4b-it-qat` (8K context) on M4 / 16 GB+ Macs.
-- **No Admin Required** — Installs cleanly into `~/Applications` and `~/Desktop/gemma4-local-chat`.
+- **100% Offline & Private** — Runs locally on Apple Silicon Metal GPU or local CUDA/Vulkan GPU via `localhost:11434`.
+- **Quantized Model Library** — Built-in Settings (`⚙`) library with `qwen3.5:0.8b`, `qwen3:1.7b`, `qwen3.5:2b`, `gemma4:e2b-it-qat`, and `gemma4-local:latest` / `gemma4:e4b-it-qat`, live VRAM/RAM residency pill, and school-schedule Keep-Alive presets (`15m`, `45m`, `90m`, `Stay Loaded`).
+- **Offline LaTeX Math & Markdown** — Self-contained math typography (no external CDNs), code blocks with line numbers & copy buttons, tables, and gliding streaming cursor.
 - **Photo & Video Support** — Drag-and-drop, paste (`Cmd+V`), or `+` attach images and short videos (auto-samples 4 keyframes).
-- **Smooth Monochrome UI** — Obsidian, Charcoal, and Clean White themes, gliding caret, smooth token streaming, Markdown tables & code copy, and optional Winter Snowfall.
-- **Memory Control** — Auto-warms on startup and lets you **Unload** RAM anytime in **Settings (`⚙`)**.
-- **Quick Updates** — Double-click `update.command` on your Desktop (or run `cd ~/Desktop/gemma4-local-chat && ./update.command`).
+- **Smooth Monochrome UI** — Obsidian, Charcoal, and Clean White themes, behavior presets, Math Thinking Mode, and optional Ambient Snowfall.
+- **One-Click Updates** — Double-click `~/ZERO/update.command` (or run `cd ~/ZERO && ./update.command`) to pull the latest `zero.html` without Xcode/Git popups.

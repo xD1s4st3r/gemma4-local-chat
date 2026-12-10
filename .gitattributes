@@ -1,2 +1,3 @@
 *.command text eol=lf
 Modelfile text eol=lf
+*.gif binary
