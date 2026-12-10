@@ -348,6 +348,256 @@
       z-index: 70;
     }
 
+    .btn-listening {
+      height: 30px;
+      padding: 0 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-listening:hover {
+      border-color: rgba(100, 210, 255, 0.45);
+      background: var(--surface-elevated);
+    }
+
+    .btn-listening.is-active {
+      border-color: #64D2FF;
+      box-shadow: 0 0 12px rgba(100, 210, 255, 0.25);
+    }
+
+    .listening-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64D2FF;
+      box-shadow: 0 0 8px rgba(100, 210, 255, 0.65);
+      flex-shrink: 0;
+    }
+
+    .btn-mic {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-mic:hover:not(:disabled) {
+      color: #64D2FF;
+      border-color: rgba(100, 210, 255, 0.5);
+      background: rgba(100, 210, 255, 0.08);
+    }
+
+    .btn-mic.is-recording {
+      color: #64D2FF;
+      border-color: #64D2FF;
+      background: rgba(100, 210, 255, 0.14);
+      box-shadow: 0 0 14px rgba(100, 210, 255, 0.35);
+      animation: micPulse 1.4s ease-in-out infinite;
+    }
+
+    .btn-mic:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(100, 210, 255, 0.28); }
+      50% { box-shadow: 0 0 18px rgba(100, 210, 255, 0.55); }
+    }
+
+    /* Obsidian Ice-Blue Voice Overlay */
+    .voice-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(11, 11, 13, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 24px 36px;
+      opacity: 0;
+      transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .voice-overlay.open {
+      opacity: 1;
+    }
+
+    .voice-overlay-top {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .voice-status-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .voice-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(100, 210, 255, 0.28);
+      color: #F5F5F7;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .voice-engine-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #64D2FF;
+      opacity: 0.9;
+    }
+
+    .voice-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      text-align: center;
+      min-height: 0;
+    }
+
+    .voice-orb-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #voice-orb-canvas {
+      width: 240px;
+      height: 240px;
+      display: block;
+    }
+
+    .voice-transcript {
+      min-height: 54px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: var(--sans);
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #F5F5F7;
+      padding: 0 12px;
+    }
+
+    .voice-transcript .voice-interim {
+      color: #8E8E93;
+    }
+
+    .voice-assistant-preview {
+      min-height: 24px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: #8E8E93;
+      max-width: 640px;
+      padding: 0 12px;
+    }
+
+    .voice-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-voice-primary {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(100, 210, 255, 0.5);
+      background: rgba(100, 210, 255, 0.14);
+      color: #64D2FF;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-voice-primary:hover:not(:disabled) {
+      background: rgba(100, 210, 255, 0.24);
+      border-color: #64D2FF;
+    }
+
+    .btn-voice-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-voice-secondary {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #F5F5F7;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-voice-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .phonon-pull-bar {
+      width: 100%;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .btn-ghost {
       height: 30px;
       padding: 0 12px;
@@ -2276,6 +2526,7 @@
     @media (max-width: 640px) {
       .command-hint { display: none; }
       .header-residency-pill { display: none; }
+      .btn-listening .listening-label { display: none; }
       .topbar { padding: 0 14px; }
       #stream { padding: 0 14px; }
       .command-form { padding: 10px 14px; }
@@ -2345,6 +2596,10 @@
         >
           <span class="residency-pill-dot" aria-hidden="true"></span>
           <span id="header-residency-text">0 MB · Unloaded</span>
+        </button>
+        <button id="listening-mode-btn" class="btn-listening" type="button" title="Open Listening Mode (Voice)">
+          <span class="listening-dot" aria-hidden="true"></span>
+          <span class="listening-label">Listening Mode</span>
         </button>
         <button id="clear-btn" class="btn-ghost" type="button">New Thread</button>
         <button
@@ -2477,9 +2732,81 @@
                 </div>
                 <div id="keep-alive-presets" class="preset-pills" role="group" aria-label="Keep-Alive Timeout Presets"></div>
               </div>
+
+              <div class="setting-card-control">
+                <div class="setting-card-copy">
+                  <label class="setting-card-title" for="phonon-voice-select">Phonon Voice</label>
+                  <span class="setting-card-desc">Local TTS voice for Listening Mode &amp; Auto-Speak</span>
+                </div>
+                <select id="phonon-voice-select" class="setting-select setting-select-compact">
+                  <option value="default">default</option>
+                  <option value="Zoey">Zoey</option>
+                  <option value="Easton">Easton</option>
+                  <option value="Freya">Freya</option>
+                  <option value="Hadley">Hadley</option>
+                  <option value="Hugh">Hugh</option>
+                </select>
+              </div>
+
+              <div class="setting-card-control">
+                <div class="setting-card-copy">
+                  <label class="setting-card-title" for="tts-autospeak-toggle">Auto-Speak Replies</label>
+                  <span class="setting-card-desc">Read assistant replies aloud in regular chat</span>
+                </div>
+                <label class="switch">
+                  <input id="tts-autospeak-toggle" type="checkbox" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div id="phonon-install-card" class="setting-card-control setting-card-control-wide">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;flex-wrap:wrap;">
+                  <div class="setting-card-copy">
+                    <span class="setting-card-title">Phonon Local Voice Engine</span>
+                    <span id="phonon-status-desc" class="setting-card-desc">Checking Ollama for phonon...</span>
+                  </div>
+                  <button id="download-phonon-btn" class="btn-primary-sm" type="button" hidden>Download Phonon Voice (~100 MB)</button>
+                </div>
+                <div id="phonon-pull-bar" class="phonon-pull-bar" hidden>
+                  <div class="model-card-progress-meta">
+                    <span id="phonon-pull-status">Starting...</span>
+                    <span id="phonon-pull-pct">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="phonon-pull-fill" class="progress-fill" style="width:0%"></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         </div>
+      </div>
+    </div>
+
+    <div id="voice-overlay" class="voice-overlay" hidden role="dialog" aria-modal="true" aria-label="Listening Mode">
+      <div class="voice-overlay-top">
+        <div class="voice-status-cluster">
+          <span class="voice-status-pill">
+            <span class="listening-dot" aria-hidden="true"></span>
+            <span id="voice-status-text">Listening...</span>
+          </span>
+          <span id="voice-engine-tag" class="voice-engine-tag">Phonon TTS</span>
+        </div>
+        <button id="voice-close-btn" class="btn-ghost btn-icon" type="button" aria-label="Exit Listening Mode" title="Close (Esc)">&times;</button>
+      </div>
+
+      <div class="voice-stage">
+        <div class="voice-orb-wrap">
+          <canvas id="voice-orb-canvas" width="240" height="240" aria-hidden="true"></canvas>
+        </div>
+        <div id="voice-live-transcript" class="voice-transcript">Speak naturally — Zero will send after a brief pause.</div>
+        <div id="voice-assistant-preview" class="voice-assistant-preview"></div>
+      </div>
+
+      <div class="voice-controls">
+        <button id="voice-send-now-btn" class="btn-voice-primary" type="button" disabled>Send Now</button>
+        <button id="voice-interrupt-btn" class="btn-voice-secondary" type="button">Interrupt / Stop</button>
+        <button id="voice-exit-btn" class="btn-voice-secondary" type="button">Exit</button>
       </div>
     </div>
 
@@ -2551,6 +2878,12 @@
           </div>
           <div class="command-controls">
             <span id="command-hint" class="command-hint">Enter to send · Esc to stop</span>
+            <button id="mic-btn" class="btn-mic" type="button" aria-label="Voice input" title="Speak prompt">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="5.75" y="1.75" width="4.5" height="7.5" rx="2.25" stroke="currentColor" stroke-width="1.45" />
+                <path d="M3.5 7.75C3.5 10.235 5.515 12.25 8 12.25C10.485 12.25 12.5 10.235 12.5 7.75M8 12.25V14.5M5.75 14.5H10.25" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" />
+              </svg>
+            </button>
             <button id="send" class="btn-send" type="button" aria-label="Send message" title="Send" disabled>
               <svg class="send-icon-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 12.5V3.5M8 3.5L4 7.5M8 3.5L12 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -2662,6 +2995,9 @@
     const THINKING_STORAGE_KEY = "zero-thinking-mode";
     const KEEP_ALIVE_STORAGE_KEY = "zero_keep_alive_v2";
     const LEGACY_KEEP_ALIVE_STORAGE_KEY = "zero-keep-alive";
+    const PHONON_VOICE_STORAGE_KEY = "zero_phonon_voice";
+    const AUTO_SPEAK_STORAGE_KEY = "zero_auto_speak";
+    const VALID_PHONON_VOICES = ["default", "Zoey", "Easton", "Freya", "Hadley", "Hugh"];
     const KEEP_ALIVE_PRESETS = [
       { value: "15m", label: "15m — Battery Saver" },
       { value: "45m", label: "45m — Standard Class (Default)" },
@@ -2883,7 +3219,27 @@
     const smoothCaretEl = document.getElementById("smooth-caret");
     const inputEl = document.getElementById("input");
     const commandHintEl = document.getElementById("command-hint");
+    const micBtn = document.getElementById("mic-btn");
     const sendBtn = document.getElementById("send");
+    const listeningModeBtn = document.getElementById("listening-mode-btn");
+    const voiceOverlayEl = document.getElementById("voice-overlay");
+    const voiceStatusTextEl = document.getElementById("voice-status-text");
+    const voiceEngineTagEl = document.getElementById("voice-engine-tag");
+    const voiceOrbCanvas = document.getElementById("voice-orb-canvas");
+    const voiceTranscriptEl = document.getElementById("voice-live-transcript");
+    const voiceAssistantPreviewEl = document.getElementById("voice-assistant-preview");
+    const voiceSendNowBtn = document.getElementById("voice-send-now-btn");
+    const voiceInterruptBtn = document.getElementById("voice-interrupt-btn");
+    const voiceCloseBtn = document.getElementById("voice-close-btn");
+    const voiceExitBtn = document.getElementById("voice-exit-btn");
+    const phononVoiceSelect = document.getElementById("phonon-voice-select");
+    const ttsAutoSpeakToggle = document.getElementById("tts-autospeak-toggle");
+    const phononStatusDescEl = document.getElementById("phonon-status-desc");
+    const downloadPhononBtn = document.getElementById("download-phonon-btn");
+    const phononPullBarEl = document.getElementById("phonon-pull-bar");
+    const phononPullStatusEl = document.getElementById("phonon-pull-status");
+    const phononPullPctEl = document.getElementById("phonon-pull-pct");
+    const phononPullFillEl = document.getElementById("phonon-pull-fill");
     const clearBtn = document.getElementById("clear-btn");
     const settingsBtn = document.getElementById("settings-btn");
     const settingsModalBackdrop = document.getElementById("settings-modal-backdrop");
@@ -2934,6 +3290,10 @@
     let isThinkingEnabled = false;
     let selectedPreset = "default";
     let keepAliveSetting = "45m";
+    let isPhononInstalled = false;
+    let isPullingPhonon = false;
+    let selectedPhononVoice = "default";
+    let isAutoSpeakEnabled = false;
     let activeAbortController = null;
     let turnCounter = 0;
     let attachmentCounter = 0;
@@ -3009,6 +3369,7 @@
         commandHintEl.textContent = isGenerating ? "Esc to stop" : "Enter to send · Esc to stop";
       }
       attachBtn.disabled = isGenerating || isPullingModel || isProcessingMedia;
+      if (micBtn) micBtn.disabled = isGenerating || isPullingModel || isProcessingMedia;
       const modelBusy = isGenerating || isPullingModel || isAutoWarming || isTogglingModel || isOffline;
       if (modelLoadBtn) modelLoadBtn.disabled = modelBusy || isModelLoaded;
       if (modelUnloadBtn) modelUnloadBtn.disabled = modelBusy || !isModelLoaded;
@@ -3266,6 +3627,115 @@
         btn.addEventListener("click", () => applyKeepAliveSetting(preset.value, { refreshLoaded: true }));
         keepAlivePresetsEl.appendChild(btn);
       }
+    }
+
+    function refreshPhononStatusUI() {
+      if (phononStatusDescEl) {
+        if (isPullingPhonon) {
+          phononStatusDescEl.textContent = "Downloading phonon voice model...";
+        } else if (isPhononInstalled) {
+          phononStatusDescEl.textContent = "Phonon installed — high-quality local neural TTS active.";
+        } else {
+          phononStatusDescEl.textContent = "Not installed — using system SpeechSynthesis fallback until downloaded.";
+        }
+      }
+      if (downloadPhononBtn) {
+        downloadPhononBtn.hidden = isPhononInstalled;
+        downloadPhononBtn.disabled = isPullingPhonon || isOffline || navigator.onLine === false;
+      }
+      if (voiceEngineTagEl) {
+        voiceEngineTagEl.textContent = isPhononInstalled ? `Phonon · ${selectedPhononVoice}` : "System Voice";
+      }
+    }
+
+    function applyPhononVoice(voice) {
+      selectedPhononVoice = VALID_PHONON_VOICES.includes(voice) ? voice : "default";
+      if (phononVoiceSelect) phononVoiceSelect.value = selectedPhononVoice;
+      try { localStorage.setItem(PHONON_VOICE_STORAGE_KEY, selectedPhononVoice); } catch {}
+      refreshPhononStatusUI();
+    }
+
+    applyPhononVoice((() => {
+      try { return localStorage.getItem(PHONON_VOICE_STORAGE_KEY) || "default"; }
+      catch { return "default"; }
+    })());
+    if (phononVoiceSelect) {
+      phononVoiceSelect.addEventListener("change", () => applyPhononVoice(phononVoiceSelect.value));
+    }
+
+    function applyAutoSpeakSetting(enabled) {
+      isAutoSpeakEnabled = Boolean(enabled);
+      if (ttsAutoSpeakToggle) ttsAutoSpeakToggle.checked = isAutoSpeakEnabled;
+      try { localStorage.setItem(AUTO_SPEAK_STORAGE_KEY, isAutoSpeakEnabled ? "true" : "false"); } catch {}
+    }
+
+    applyAutoSpeakSetting((() => {
+      try { return localStorage.getItem(AUTO_SPEAK_STORAGE_KEY) === "true"; }
+      catch { return false; }
+    })());
+    if (ttsAutoSpeakToggle) {
+      ttsAutoSpeakToggle.addEventListener("change", () => applyAutoSpeakSetting(ttsAutoSpeakToggle.checked));
+    }
+
+    async function downloadPhononVoice() {
+      if (isPullingPhonon || isPhononInstalled || isOffline) return;
+      isPullingPhonon = true;
+      refreshPhononStatusUI();
+      if (phononPullBarEl) phononPullBarEl.hidden = false;
+      if (phononPullStatusEl) phononPullStatusEl.textContent = "Requesting phonon...";
+      if (phononPullPctEl) phononPullPctEl.textContent = "0%";
+      if (phononPullFillEl) phononPullFillEl.style.width = "0%";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/pull`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: "phonon", stream: true })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let lastPct = 0;
+
+        const processLine = (line) => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          let obj;
+          try { obj = JSON.parse(trimmed); } catch { return; }
+          if (obj.error) throw new Error(obj.error);
+          if (obj.total > 0 && typeof obj.completed === "number") {
+            lastPct = Math.min(100, Math.round((obj.completed / obj.total) * 100));
+          }
+          if (phononPullStatusEl) phononPullStatusEl.textContent = obj.status || "Downloading...";
+          if (phononPullPctEl) phononPullPctEl.textContent = `${lastPct}%`;
+          if (phononPullFillEl) phononPullFillEl.style.width = `${lastPct}%`;
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) processLine(line);
+        }
+        if (buffer.trim()) processLine(buffer);
+
+        isPullingPhonon = false;
+        if (phononPullBarEl) phononPullBarEl.hidden = true;
+        await fetchInstalledModelsForLibrary();
+        refreshPhononStatusUI();
+      } catch (err) {
+        isPullingPhonon = false;
+        if (phononPullStatusEl) phononPullStatusEl.textContent = `Error: ${err.message}`;
+        refreshPhononStatusUI();
+      }
+    }
+
+    if (downloadPhononBtn) {
+      downloadPhononBtn.addEventListener("click", downloadPhononVoice);
     }
 
     function applyKeepAliveSetting(val, { refreshLoaded = false } = {}) {
@@ -3648,7 +4118,9 @@
         if (!res.ok) return;
         const data = await res.json();
         installedModels = data.models || [];
-        syncSelectedModelFromInstalled(installedModels.map((m) => m.name));
+        isPhononInstalled = installedModels.some((m) => /^phonon(:|$)/i.test(m.name));
+        refreshPhononStatusUI();
+        syncSelectedModelFromInstalled(installedModels.filter((m) => !/^phonon(:|$)/i.test(m.name)).map((m) => m.name));
         renderModelLibrary();
       } catch {}
     }
@@ -3884,7 +4356,7 @@
       }
 
       for (const m of installedModels) {
-        if (matchedInstalled.has(m.name)) continue;
+        if (matchedInstalled.has(m.name) || /^phonon(:|$)/i.test(m.name)) continue;
         libraryReadyGrid.appendChild(buildCard({
           id: m.name,
           pullName: m.name,
@@ -4010,7 +4482,10 @@
         if (!res.ok) throw new Error();
         const data = await res.json();
         installedModels = data.models || [];
-        const names = installedModels.map(m => m.name);
+        isPhononInstalled = installedModels.some((m) => /^phonon(:|$)/i.test(m.name));
+        refreshPhononStatusUI();
+        const chatModelNames = installedModels.filter((m) => !/^phonon(:|$)/i.test(m.name)).map((m) => m.name);
+        const names = chatModelNames;
         isOffline = false;
 
         const hasExpectedModel = names.some(
@@ -5199,6 +5674,14 @@
       let rafId = null;
       let resolveDrain = null;
       let lastRenderedHeight = 0;
+      let ttsFedIndex = 0;
+      const shouldSpeakThisTurn = isVoiceOverlayOpen || isAutoSpeakEnabled;
+      if (shouldSpeakThisTurn) {
+        stopAllSpeech();
+      }
+      if (isVoiceOverlayOpen) {
+        setVoiceOverlayState("Thinking...", "");
+      }
 
       const drainStep = () => {
         rafId = null;
@@ -5306,6 +5789,14 @@
             fullReply += chunk.message.content;
             streamQueue += chunk.message.content;
             scheduleDrain();
+
+            if (shouldSpeakThisTurn) {
+              ttsFedIndex = enqueueCompleteSentences(fullReply, ttsFedIndex);
+            }
+            if (isVoiceOverlayOpen && voiceAssistantPreviewEl) {
+              voiceAssistantPreviewEl.textContent = stripMarkdownForSpeech(fullReply);
+              voiceAssistantPreviewEl.scrollTop = voiceAssistantPreviewEl.scrollHeight;
+            }
           }
 
           if (chunk.done) {
@@ -5326,6 +5817,16 @@
 
         networkDone = true;
         await waitForQueueDrain();
+
+        if (shouldSpeakThisTurn) {
+          const remainder = stripMarkdownForSpeech(fullReply.slice(ttsFedIndex));
+          if (remainder) {
+            enqueueTtsSentence(remainder);
+          }
+          if (isVoiceOverlayOpen && ttsQueue.length === 0 && !isSpeakingTts) {
+            scheduleVoiceResumeListening();
+          }
+        }
 
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
@@ -5401,7 +5902,9 @@
         renderConnectionAndResidencyStatus();
         updateComposerState();
         syncSnowAnimation();
-        inputEl.focus();
+        if (!isVoiceOverlayOpen) {
+          inputEl.focus();
+        }
       }
     }
 
@@ -5794,9 +6297,631 @@
       }
     });
 
+    // =========================================================
+    // Voice, Local STT (Web Speech + 16kHz WAV fallback) & Phonon TTS
+    // =========================================================
+    let isVoiceOverlayOpen = false;
+    let isListeningActive = false;
+    let voiceDictationMode = "overlay"; // "overlay" | "composer"
+    let voiceSilenceTimer = null;
+    let voiceCapturedText = "";
+    let activeRecognition = null;
+    let activeMicStream = null;
+    let activeMediaRecorder = null;
+    let mediaAudioChunks = [];
+    let speechHadSignal = false;
+    let speechLastLoudMs = 0;
+
+    let voiceAudioCtx = null;
+    let micAnalyser = null;
+    let ttsAnalyser = null;
+    let activeMicSource = null;
+    let voiceOrbRafId = null;
+    let voiceDataArray = null;
+
+    let ttsQueue = [];
+    let isSpeakingTts = false;
+    let ttsAbortController = null;
+    let activeBufferSource = null;
+
+    function ensureVoiceAudioCtx() {
+      if (!voiceAudioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) voiceAudioCtx = new Ctx();
+      }
+      if (voiceAudioCtx && voiceAudioCtx.state === "suspended") {
+        voiceAudioCtx.resume().catch(() => {});
+      }
+      if (voiceAudioCtx && !micAnalyser) {
+        micAnalyser = voiceAudioCtx.createAnalyser();
+        micAnalyser.fftSize = 256;
+        micAnalyser.smoothingTimeConstant = 0.78;
+      }
+      if (voiceAudioCtx && !ttsAnalyser) {
+        ttsAnalyser = voiceAudioCtx.createAnalyser();
+        ttsAnalyser.fftSize = 256;
+        ttsAnalyser.smoothingTimeConstant = 0.78;
+        ttsAnalyser.connect(voiceAudioCtx.destination);
+      }
+      if (micAnalyser && !voiceDataArray) {
+        voiceDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
+      }
+      return voiceAudioCtx;
+    }
+
+    function setVoiceOverlayState(statusText, transcriptHtml) {
+      if (voiceStatusTextEl && statusText) {
+        voiceStatusTextEl.textContent = statusText;
+      }
+      if (voiceTranscriptEl && typeof transcriptHtml === "string" && transcriptHtml.length > 0) {
+        voiceTranscriptEl.innerHTML = transcriptHtml;
+      }
+    }
+
+    function stripMarkdownForSpeech(raw) {
+      if (!raw) return "";
+      let text = String(raw);
+      text = text.replace(/```[\s\S]*?```/g, " ");
+      text = text.replace(/```[\s\S]*$/g, " ");
+      text = text.replace(/`([^`]+)`/g, "$1");
+      text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, m) => ` ${cleanMathForSpeech(m)} `);
+      text = text.replace(/\\\[([\s\S]*?)\\\]/g, (_, m) => ` ${cleanMathForSpeech(m)} `);
+      text = text.replace(/\\\((.+?)\\\)/g, (_, m) => ` ${cleanMathForSpeech(m)} `);
+      text = text.replace(/\$([^\s$\n](?:[^$\n]*?[^\s$\\])?)\$/g, (_, m) => ` ${cleanMathForSpeech(m)} `);
+      text = text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+      text = text.replace(/^#{1,6}\s+/gm, "");
+      text = text.replace(/^>\s?/gm, "");
+      text = text.replace(/^\s*[-*•]\s+/gm, "");
+      text = text.replace(/^\s*\d+\.\s+/gm, "");
+      text = text.replace(/\*\*([^*]+)\*\*/g, "$1");
+      text = text.replace(/\*([^*]+)\*/g, "$1");
+      text = text.replace(/__([^_]+)__/g, "$1");
+      text = text.replace(/\s+/g, " ").trim();
+      return text;
+    }
+
+    function cleanMathForSpeech(expr) {
+      return String(expr || "")
+        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1 over $2")
+        .replace(/\\sqrt\{([^}]*)\}/g, "square root of $1")
+        .replace(/\\times/g, " times ")
+        .replace(/\\div/g, " divided by ")
+        .replace(/\\pm/g, " plus or minus ")
+        .replace(/\\cdot/g, " times ")
+        .replace(/\\pi/g, " pi ")
+        .replace(/\\theta/g, " theta ")
+        .replace(/\\[a-zA-Z]+/g, " ")
+        .replace(/[{}^_]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function enqueueCompleteSentences(fullRaw, startIndex) {
+      const slice = fullRaw.slice(startIndex);
+      if (!slice) return startIndex;
+      // Don't prematurely speak inside an unclosed code fence
+      const fenceCount = (fullRaw.slice(0, startIndex + slice.length).match(/```/g) || []).length;
+      if (fenceCount % 2 === 1) return startIndex;
+
+      const match = slice.match(/([\s\S]*?(?:[.!?](?=\s|$)|\n\n))/);
+      if (!match) return startIndex;
+
+      const chunk = match[1];
+      const cleaned = stripMarkdownForSpeech(chunk);
+      if (cleaned) {
+        enqueueTtsSentence(cleaned);
+      }
+      return startIndex + chunk.length;
+    }
+
+    function enqueueTtsSentence(sentence) {
+      const clean = (sentence || "").trim();
+      if (!clean) return;
+      ttsQueue.push(clean);
+      if (!isSpeakingTts) {
+        processTtsQueue();
+      }
+    }
+
+    function stopAllSpeech() {
+      ttsQueue = [];
+      isSpeakingTts = false;
+      if (ttsAbortController) {
+        ttsAbortController.abort();
+        ttsAbortController = null;
+      }
+      if (activeBufferSource) {
+        try { activeBufferSource.stop(); } catch {}
+        try { activeBufferSource.disconnect(); } catch {}
+        activeBufferSource = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    }
+
+    function scheduleVoiceResumeListening() {
+      if (!isVoiceOverlayOpen || isGenerating || isSpeakingTts || isListeningActive) return;
+      setTimeout(() => {
+        if (isVoiceOverlayOpen && !isGenerating && !isSpeakingTts && !isListeningActive) {
+          startVoiceListening("overlay");
+        }
+      }, 280);
+    }
+
+    async function speakWithPhonon(sentence, signal) {
+      const res = await fetch(`${API_BASE}/v1/audio/speech`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal,
+        body: JSON.stringify({
+          model: "phonon",
+          voice: selectedPhononVoice,
+          input: sentence,
+          response_format: "wav"
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const arrBuf = await res.arrayBuffer();
+      if (signal.aborted) return;
+
+      const ctx = ensureVoiceAudioCtx();
+      if (!ctx) throw new Error("No AudioContext");
+      const audioBuf = await ctx.decodeAudioData(arrBuf);
+      if (signal.aborted) return;
+
+      await new Promise((resolve) => {
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        if (ttsAnalyser) {
+          src.connect(ttsAnalyser);
+        } else {
+          src.connect(ctx.destination);
+        }
+        activeBufferSource = src;
+        src.onended = () => {
+          if (activeBufferSource === src) activeBufferSource = null;
+          resolve();
+        };
+        src.start(0);
+      });
+    }
+
+    function speakWithSystemSynthesis(sentence, signal) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window) || signal.aborted) {
+          resolve();
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(sentence);
+        utter.rate = 1.03;
+        utter.onend = () => resolve();
+        utter.onerror = () => resolve();
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    async function processTtsQueue() {
+      if (isSpeakingTts) return;
+      isSpeakingTts = true;
+
+      while (ttsQueue.length > 0) {
+        const sentence = ttsQueue.shift();
+        if (!sentence) continue;
+        ttsAbortController = new AbortController();
+        const signal = ttsAbortController.signal;
+
+        if (isVoiceOverlayOpen) {
+          setVoiceOverlayState(isPhononInstalled ? "Speaking · Phonon" : "Speaking · System Voice");
+        }
+
+        try {
+          if (isPhononInstalled) {
+            await speakWithPhonon(sentence, signal);
+          } else {
+            await speakWithSystemSynthesis(sentence, signal);
+          }
+        } catch (err) {
+          if (err?.name !== "AbortError") {
+            await speakWithSystemSynthesis(sentence, signal);
+          }
+        }
+        if (signal.aborted) break;
+      }
+
+      isSpeakingTts = false;
+      ttsAbortController = null;
+      if (isVoiceOverlayOpen && !isGenerating) {
+        scheduleVoiceResumeListening();
+      }
+    }
+
+    function stopListening({ keepStream = false } = {}) {
+      isListeningActive = false;
+      if (voiceSilenceTimer) {
+        clearTimeout(voiceSilenceTimer);
+        voiceSilenceTimer = null;
+      }
+      if (activeRecognition) {
+        try {
+          activeRecognition.onresult = null;
+          activeRecognition.onerror = null;
+          activeRecognition.onend = null;
+          activeRecognition.stop();
+        } catch {}
+        activeRecognition = null;
+      }
+      if (activeMediaRecorder && activeMediaRecorder.state !== "inactive") {
+        try { activeMediaRecorder.stop(); } catch {}
+      }
+      activeMediaRecorder = null;
+      if (!keepStream) {
+        if (activeMicSource) {
+          try { activeMicSource.disconnect(); } catch {}
+          activeMicSource = null;
+        }
+        if (activeMicStream) {
+          activeMicStream.getTracks().forEach((t) => t.stop());
+          activeMicStream = null;
+        }
+      }
+      if (micBtn) micBtn.classList.remove("is-recording");
+    }
+
+    function encodeWav16kMono(audioBuffer) {
+      const samples = audioBuffer.getChannelData(0);
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, 16000, true);
+      view.setUint32(28, 32000, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, samples.length * 2, true);
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+      return new Blob([buffer], { type: "audio/wav" });
+    }
+
+    async function transcribeAudioBlobLocally(blob) {
+      const ctx = ensureVoiceAudioCtx();
+      if (!ctx) throw new Error("AudioContext unavailable");
+      const rawBuf = await blob.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(rawBuf);
+      const targetLen = Math.max(1, Math.ceil(decoded.duration * 16000));
+      const offline = new OfflineAudioContext(1, targetLen, 16000);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offline.destination);
+      src.start(0);
+      const rendered = await offline.startRendering();
+      const wavBlob = encodeWav16kMono(rendered);
+
+      const form = new FormData();
+      form.append("file", wavBlob, "recording.wav");
+      form.append("model", activeModel);
+
+      const res = await fetch(`${API_BASE}/v1/audio/transcriptions`, {
+        method: "POST",
+        body: form
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return (data.text || "").trim();
+    }
+
+    function startOfflineMediaRecorderFallback(mode) {
+      if (!activeMicStream || typeof MediaRecorder === "undefined") {
+        if (mode === "overlay") setVoiceOverlayState("Microphone unavailable");
+        stopListening();
+        return;
+      }
+      mediaAudioChunks = [];
+      speechHadSignal = false;
+      speechLastLoudMs = performance.now();
+
+      let recorder;
+      try {
+        recorder = new MediaRecorder(activeMicStream);
+      } catch {
+        stopListening();
+        return;
+      }
+      activeMediaRecorder = recorder;
+      isListeningActive = true;
+      if (micBtn) micBtn.classList.add("is-recording");
+      if (mode === "overlay") {
+        setVoiceOverlayState("Listening (Local Audio)...", `<span class="voice-interim">Speak now — will transcribe locally after 1.2s of silence.</span>`);
+      }
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) mediaAudioChunks.push(e.data);
+      };
+
+      recorder.onstop = async () => {
+        const chunks = mediaAudioChunks.slice();
+        mediaAudioChunks = [];
+        if (!chunks.length) return;
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        if (mode === "overlay") setVoiceOverlayState("Transcribing locally...");
+        try {
+          const transcript = await transcribeAudioBlobLocally(blob);
+          if (!transcript) {
+            if (mode === "overlay" && isVoiceOverlayOpen) startVoiceListening("overlay");
+            return;
+          }
+          if (mode === "composer") {
+            inputEl.value = (inputEl.value ? `${inputEl.value.trim()} ` : "") + transcript;
+            syncInputAndComposer();
+            inputEl.focus();
+          } else if (isVoiceOverlayOpen) {
+            setVoiceOverlayState("Sending...", escapeHtml(transcript));
+            sendMessage(transcript);
+          }
+        } catch (err) {
+          if (mode === "overlay") {
+            setVoiceOverlayState("Transcription unavailable", `<span class="voice-interim">${escapeHtml(err.message)}</span>`);
+          }
+        }
+      };
+
+      recorder.start(250);
+    }
+
+    function sendCapturedVoiceTranscript() {
+      const text = voiceCapturedText.trim();
+      voiceCapturedText = "";
+      if (voiceSendNowBtn) voiceSendNowBtn.disabled = true;
+      stopListening({ keepStream: true });
+      if (text) {
+        if (voiceAssistantPreviewEl) voiceAssistantPreviewEl.textContent = "";
+        sendMessage(text);
+      } else if (isVoiceOverlayOpen) {
+        startVoiceListening("overlay");
+      }
+    }
+
+    async function startVoiceListening(mode = "overlay") {
+      voiceDictationMode = mode;
+      voiceCapturedText = "";
+      if (voiceSendNowBtn) voiceSendNowBtn.disabled = true;
+      stopAllSpeech();
+      stopListening({ keepStream: true });
+
+      try {
+        if (!activeMicStream || activeMicStream.getTracks().every((t) => t.readyState === "ended")) {
+          activeMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        const ctx = ensureVoiceAudioCtx();
+        if (ctx && micAnalyser && !activeMicSource) {
+          activeMicSource = ctx.createMediaStreamSource(activeMicStream);
+          activeMicSource.connect(micAnalyser);
+        }
+      } catch {
+        if (mode === "overlay") {
+          setVoiceOverlayState("Mic permission required", `<span class="voice-interim">Allow microphone access in your browser to use Listening Mode.</span>`);
+        }
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec || navigator.onLine === false) {
+        startOfflineMediaRecorderFallback(mode);
+        return;
+      }
+
+      const recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = navigator.language || "en-US";
+      activeRecognition = recognition;
+      isListeningActive = true;
+      if (micBtn) micBtn.classList.add("is-recording");
+      if (mode === "overlay") {
+        setVoiceOverlayState("Listening...", `<span class="voice-interim">Speak naturally — Zero will send after a brief pause.</span>`);
+      }
+
+      let finalTranscript = "";
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          if (res.isFinal) {
+            finalTranscript += res[0].transcript;
+          } else {
+            interim += res[0].transcript;
+          }
+        }
+        const combined = `${finalTranscript}${interim}`.trim();
+        voiceCapturedText = combined;
+
+        if (mode === "composer") {
+          inputEl.value = combined;
+          syncInputAndComposer();
+        } else {
+          if (voiceSendNowBtn) voiceSendNowBtn.disabled = !combined;
+          if (combined) {
+            setVoiceOverlayState("Listening...", `${escapeHtml(finalTranscript)}<span class="voice-interim">${escapeHtml(interim)}</span>`);
+          }
+          if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
+          if (combined) {
+            voiceSilenceTimer = setTimeout(() => {
+              if (isVoiceOverlayOpen && isListeningActive && voiceCapturedText.trim()) {
+                sendCapturedVoiceTranscript();
+              }
+            }, 1200);
+          }
+        }
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === "network" || e.error === "service-not-allowed") {
+          stopListening({ keepStream: true });
+          startOfflineMediaRecorderFallback(mode);
+        }
+      };
+
+      recognition.onend = () => {
+        if (activeRecognition === recognition) {
+          activeRecognition = null;
+          isListeningActive = false;
+          if (micBtn) micBtn.classList.remove("is-recording");
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch {
+        stopListening({ keepStream: true });
+        startOfflineMediaRecorderFallback(mode);
+      }
+    }
+
+    function renderVoiceOrbFrame(nowMs) {
+      voiceOrbRafId = null;
+      if (!isVoiceOverlayOpen || !voiceOrbCanvas) return;
+      const ctx2d = voiceOrbCanvas.getContext("2d");
+      if (!ctx2d) return;
+
+      let energy = 0;
+      const activeAnalyser = isSpeakingTts ? ttsAnalyser : (isListeningActive ? micAnalyser : null);
+      if (activeAnalyser && voiceDataArray) {
+        activeAnalyser.getByteFrequencyData(voiceDataArray);
+        let sum = 0;
+        for (let i = 0; i < voiceDataArray.length; i++) sum += voiceDataArray[i];
+        energy = Math.min(1, sum / (voiceDataArray.length * 95));
+
+        if (isListeningActive && activeMediaRecorder && activeMediaRecorder.state === "recording") {
+          if (energy > 0.08) {
+            speechHadSignal = true;
+            speechLastLoudMs = nowMs;
+          } else if (speechHadSignal && (nowMs - speechLastLoudMs) > 1200) {
+            stopListening({ keepStream: true });
+          }
+        }
+      } else if (isSpeakingTts) {
+        energy = 0.25 + 0.18 * Math.sin(nowMs * 0.011);
+      }
+
+      const w = voiceOrbCanvas.width;
+      const h = voiceOrbCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      ctx2d.clearRect(0, 0, w, h);
+
+      const breathe = Math.sin(nowMs * 0.0028) * 3;
+      const baseR = 46 + breathe + energy * 28;
+
+      const glow = ctx2d.createRadialGradient(cx, cy, baseR * 0.2, cx, cy, baseR * 2.05);
+      glow.addColorStop(0, `rgba(100, 210, 255, ${(0.38 + energy * 0.35).toFixed(2)})`);
+      glow.addColorStop(0.55, `rgba(100, 210, 255, ${(0.12 + energy * 0.16).toFixed(2)})`);
+      glow.addColorStop(1, "rgba(100, 210, 255, 0)");
+      ctx2d.fillStyle = glow;
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, baseR * 2.05, 0, Math.PI * 2);
+      ctx2d.fill();
+
+      for (let ring = 0; ring < 2; ring++) {
+        const ringR = baseR + 12 + ring * 14 + energy * (12 + ring * 8);
+        ctx2d.strokeStyle = `rgba(100, 210, 255, ${(0.22 - ring * 0.08 + energy * 0.2).toFixed(2)})`;
+        ctx2d.lineWidth = 1.25;
+        ctx2d.beginPath();
+        ctx2d.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx2d.stroke();
+      }
+
+      const coreGrad = ctx2d.createRadialGradient(cx - baseR * 0.25, cy - baseR * 0.25, 4, cx, cy, baseR);
+      coreGrad.addColorStop(0, "#E0F7FF");
+      coreGrad.addColorStop(0.45, "#64D2FF");
+      coreGrad.addColorStop(1, "rgba(35, 130, 185, 0.92)");
+      ctx2d.fillStyle = coreGrad;
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, baseR, 0, Math.PI * 2);
+      ctx2d.fill();
+
+      voiceOrbRafId = requestAnimationFrame(renderVoiceOrbFrame);
+    }
+
+    function openListeningMode() {
+      if (!voiceOverlayEl) return;
+      isVoiceOverlayOpen = true;
+      if (listeningModeBtn) listeningModeBtn.classList.add("is-active");
+      refreshPhononStatusUI();
+      if (voiceAssistantPreviewEl) voiceAssistantPreviewEl.textContent = "";
+      voiceOverlayEl.hidden = false;
+      requestAnimationFrame(() => voiceOverlayEl.classList.add("open"));
+      if (voiceOrbRafId === null) {
+        voiceOrbRafId = requestAnimationFrame(renderVoiceOrbFrame);
+      }
+      startVoiceListening("overlay");
+    }
+
+    function closeListeningMode() {
+      isVoiceOverlayOpen = false;
+      if (listeningModeBtn) listeningModeBtn.classList.remove("is-active");
+      stopListening({ keepStream: false });
+      stopAllSpeech();
+      if (voiceOrbRafId !== null) {
+        cancelAnimationFrame(voiceOrbRafId);
+        voiceOrbRafId = null;
+      }
+      if (voiceOverlayEl) {
+        voiceOverlayEl.classList.remove("open");
+        setTimeout(() => {
+          if (!isVoiceOverlayOpen && voiceOverlayEl) {
+            voiceOverlayEl.hidden = true;
+          }
+        }, 220);
+      }
+    }
+
+    if (listeningModeBtn) {
+      listeningModeBtn.addEventListener("click", () => {
+        if (isVoiceOverlayOpen) closeListeningMode();
+        else openListeningMode();
+      });
+    }
+    if (voiceCloseBtn) voiceCloseBtn.addEventListener("click", closeListeningMode);
+    if (voiceExitBtn) voiceExitBtn.addEventListener("click", closeListeningMode);
+    if (voiceSendNowBtn) voiceSendNowBtn.addEventListener("click", sendCapturedVoiceTranscript);
+    if (voiceInterruptBtn) {
+      voiceInterruptBtn.addEventListener("click", () => {
+        stopAllSpeech();
+        if (isGenerating) abortGeneration();
+        if (isVoiceOverlayOpen) startVoiceListening("overlay");
+      });
+    }
+
+    if (micBtn) {
+      micBtn.addEventListener("click", () => {
+        if (isListeningActive && voiceDictationMode === "composer") {
+          stopListening({ keepStream: false });
+        } else {
+          startVoiceListening("composer");
+        }
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (isGenerating) {
+        if (isVoiceOverlayOpen) {
+          e.preventDefault();
+          closeListeningMode();
+        } else if (isGenerating) {
           e.preventDefault();
           abortGeneration();
         } else if (isSettingsOpen()) {

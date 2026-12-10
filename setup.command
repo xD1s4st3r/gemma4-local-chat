@@ -5,6 +5,13 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 INSTALL_DIR="$SCRIPT_DIR"
 cd "$INSTALL_DIR"
 
+WITH_PHONON=false
+for arg in "$@"; do
+  if [[ "$arg" == "--with-phonon" ]]; then
+    WITH_PHONON=true
+  fi
+done
+
 echo "=== Zero by disaster Setup (macOS Apple Silicon) ==="
 echo ""
 
@@ -291,6 +298,32 @@ echo "Building gemma4-local from Modelfile..."
 
 echo "Pre-warming gemma4-local:latest into local GPU memory..."
 curl -s "http://localhost:11434/api/generate" -H "Content-Type: application/json" -d '{"model":"gemma4-local:latest","keep_alive":"45m"}' > /dev/null || true
+
+if [[ "$WITH_PHONON" != "true" && -t 0 ]]; then
+  echo ""
+  read -r -p "Install optional Phonon local TTS voice (~100 MB)? [y/N]: " PHONON_REPLY || true
+  if [[ "$PHONON_REPLY" =~ ^[Yy]$ ]]; then
+    WITH_PHONON=true
+  fi
+fi
+
+if [[ "$WITH_PHONON" == "true" ]]; then
+  echo ""
+  echo "Pulling optional Phonon local TTS voice (~100 MB)..."
+  PHONON_OK=false
+  for attempt in 1 2 3; do
+    if "$OLLAMA_BIN" pull phonon; then
+      PHONON_OK=true
+      break
+    fi
+    if (( attempt < 3 )); then
+      sleep 2
+    fi
+  done
+  if [[ "$PHONON_OK" != "true" ]]; then
+    pull_model_ipv4 "phonon" || echo "Warning: Could not pull phonon right now; you can download it anytime in Zero Settings."
+  fi
+fi
 
 echo ""
 echo "Verifying installation..."
