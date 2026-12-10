@@ -12,9 +12,10 @@ main() {
   unzip -q "$TMP_ZIP" -d "$TMP_DIR"
 
   cp -f "$TMP_DIR/gemma4-local-chat-main/"* ./
+  rm -f gemma-chat.html
   rm -rf "$TMP_ZIP" "$TMP_DIR"
   chmod +x setup.command update.command
-  xattr -dr com.apple.quarantine setup.command update.command gemma-chat.html 2>/dev/null || true
+  xattr -dr com.apple.quarantine setup.command update.command zero.html 2>/dev/null || true
 
   local OLLAMA_BIN=""
   for candidate in \
@@ -34,7 +35,7 @@ main() {
   fi
 
   echo "Updated Zero by disaster to the latest version!"
-  open gemma-chat.html
+  open zero.html
 }
 
 main "$@"

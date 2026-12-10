@@ -10,7 +10,7 @@ echo ""
 if [[ "$SCRIPT_DIR" != "$INSTALL_DIR" ]]; then
   echo "Installing Gemma 4 Local to $INSTALL_DIR..."
   mkdir -p "$INSTALL_DIR"
-  for file in gemma-chat.html setup.command update.command Modelfile README.md; do
+  for file in zero.html setup.command update.command Modelfile README.md; do
     if [[ -f "$SCRIPT_DIR/$file" ]]; then
       cp -f "$SCRIPT_DIR/$file" "$INSTALL_DIR/$file"
     fi
@@ -166,14 +166,14 @@ fi
 if ! "$OLLAMA_BIN" ps | grep -q "gemma4-local"; then
   echo "Warning: gemma4-local is installed; it will load on first open."
 fi
-if [[ ! -f "$INSTALL_DIR/gemma-chat.html" ]]; then
-  echo "ERROR: $INSTALL_DIR/gemma-chat.html is missing." >&2
+if [[ ! -f "$INSTALL_DIR/zero.html" ]]; then
+  echo "ERROR: $INSTALL_DIR/zero.html is missing." >&2
   exit 1
 fi
 
 echo "Verification passed! Installed to $INSTALL_DIR"
-echo "Opening gemma-chat.html..."
-open "$INSTALL_DIR/gemma-chat.html"
+echo "Opening zero.html..."
+open "$INSTALL_DIR/zero.html"
 
 if [[ "${TERM_PROGRAM:-}" == "Apple_Terminal" ]]; then
   osascript -e 'tell application "Terminal" to close front window' >/dev/null 2>&1 &

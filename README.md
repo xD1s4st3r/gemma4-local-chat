@@ -5,7 +5,7 @@
 ## Quick Start
 
 1. Unzip and **Right-click `setup.command` → Open**.
-2. It installs onto `~/Desktop/gemma4-local-chat`, sets up Ollama, downloads the model for your Mac, and opens `gemma-chat.html`.
+2. It installs onto `~/Desktop/gemma4-local-chat`, sets up Ollama, downloads the model for your Mac, and opens `zero.html`.
 
 ## Features
 
