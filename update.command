@@ -2,7 +2,9 @@
 set -euo pipefail
 
 main() {
-  cd "$(dirname "$0")"
+  local SCRIPT_DIR
+  SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+  cd "$SCRIPT_DIR"
 
   echo "Downloading latest Zero by disaster..."
   local TMP_ZIP="/tmp/zero-update-$$.zip"
@@ -11,7 +13,7 @@ main() {
   mkdir -p "$TMP_DIR"
   unzip -q "$TMP_ZIP" -d "$TMP_DIR"
 
-  cp -f "$TMP_DIR/gemma4-local-chat-main/"* ./
+  cp -Rf "$TMP_DIR/gemma4-local-chat-main/"* ./
   rm -f gemma-chat.html
   rm -rf "$TMP_ZIP" "$TMP_DIR"
   chmod +x setup.command update.command

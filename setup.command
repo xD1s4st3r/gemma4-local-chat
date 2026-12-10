@@ -1,22 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INSTALL_DIR="$HOME/Desktop/gemma4-local-chat"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+INSTALL_DIR="$SCRIPT_DIR"
+cd "$INSTALL_DIR"
 
-echo "=== Gemma 4 Local Setup (macOS M1/M4 MacBook Air) ==="
+echo "=== Zero by disaster Setup (macOS Apple Silicon) ==="
 echo ""
 
-if [[ "$SCRIPT_DIR" != "$INSTALL_DIR" ]]; then
-  echo "Installing Gemma 4 Local to $INSTALL_DIR..."
-  mkdir -p "$INSTALL_DIR"
-  for file in zero.html setup.command update.command Modelfile README.md; do
-    if [[ -f "$SCRIPT_DIR/$file" ]]; then
-      cp -f "$SCRIPT_DIR/$file" "$INSTALL_DIR/$file"
-    fi
-  done
-  chmod +x "$INSTALL_DIR/setup.command" "$INSTALL_DIR/update.command" 2>/dev/null || true
-fi
+chmod +x "$INSTALL_DIR/setup.command" "$INSTALL_DIR/update.command" 2>/dev/null || true
 
 # Detect Apple Silicon chip and unified memory (no sudo/admin required)
 CHIP_BRAND="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo "Apple Silicon")"
@@ -140,7 +132,23 @@ fi
 
 echo ""
 echo "Pulling $BASE_MODEL (first run downloads model weights)..."
-"$OLLAMA_BIN" pull "$BASE_MODEL"
+PULL_SUCCESS=false
+for attempt in 1 2 3; do
+  if "$OLLAMA_BIN" pull "$BASE_MODEL"; then
+    PULL_SUCCESS=true
+    break
+  fi
+  if (( attempt < 3 )); then
+    echo "Network hiccup while pulling $BASE_MODEL (attempt $attempt/3). Retrying in 3s..."
+    sleep 3
+  fi
+done
+
+if [[ "$PULL_SUCCESS" != "true" ]]; then
+  echo "ERROR: Failed to pull $BASE_MODEL after 3 attempts (network/IPv6 drop)." >&2
+  echo "Try toggling Wi-Fi off/on (or switching networks) and re-running ./setup.command." >&2
+  exit 1
+fi
 
 echo ""
 echo "Generating Modelfile ($BASE_MODEL, num_ctx $CTX_SIZE)..."
@@ -148,14 +156,14 @@ cat > "$INSTALL_DIR/Modelfile" <<EOF
 FROM $BASE_MODEL
 PARAMETER num_ctx $CTX_SIZE
 PARAMETER temperature 0.3
-SYSTEM "You are Gemma 4, an AI assistant running 100% locally and offline on the user's Apple Silicon MacBook Air via Ollama. You have no internet access and all inference happens locally on-device."
+SYSTEM "You are Zero, running 100% locally and offline via Ollama with zero internet access. Never claim to browse websites, fetch live links, or access online data."
 EOF
 
 echo "Building gemma4-local from Modelfile..."
 "$OLLAMA_BIN" create gemma4-local -f "$INSTALL_DIR/Modelfile"
 
-echo "Pre-warming gemma4-local:latest into Apple Silicon memory..."
-curl -s "http://localhost:11434/api/generate" -H "Content-Type: application/json" -d '{"model":"gemma4-local:latest","keep_alive":"20m"}' > /dev/null || true
+echo "Pre-warming gemma4-local:latest into local GPU memory..."
+curl -s "http://localhost:11434/api/generate" -H "Content-Type: application/json" -d '{"model":"gemma4-local:latest","keep_alive":"45m"}' > /dev/null || true
 
 echo ""
 echo "Verifying installation..."
