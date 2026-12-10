@@ -130,6 +130,121 @@ if ! curl -fsS "http://localhost:11434/api/tags" >/dev/null 2>&1; then
   exit 1
 fi
 
+extract_manifest_blobs() {
+  local manifest_file="$1"
+  local py_bin=""
+  if [[ -x "/opt/homebrew/bin/python3" ]]; then
+    py_bin="/opt/homebrew/bin/python3"
+  elif [[ -x "/usr/local/bin/python3" ]]; then
+    py_bin="/usr/local/bin/python3"
+  elif xcode-select -p >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+    py_bin="$(command -v python3)"
+  fi
+
+  if [[ -n "$py_bin" ]]; then
+    "$py_bin" - "$manifest_file" <<'PYEOF'
+import json, sys
+with open(sys.argv[1], "r", encoding="utf-8") as f:
+    m = json.load(f)
+items = ([m["config"]] if isinstance(m.get("config"), dict) else []) + (m.get("layers") or [])
+for it in items:
+    if it.get("digest"):
+        print(f"{it['digest']} {it.get('size', 0)}")
+PYEOF
+  else
+    osascript -l JavaScript - "$manifest_file" <<'JSEOF'
+function run(argv) {
+  ObjC.import("Foundation");
+  var data = $.NSData.dataWithContentsOfFile(argv[0]);
+  var str = $.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js;
+  var m = JSON.parse(str);
+  var items = [];
+  if (m.config && m.config.digest) items.push(m.config);
+  if (Array.isArray(m.layers)) items = items.concat(m.layers);
+  return items.filter(function(it) { return it && it.digest; })
+    .map(function(it) { return it.digest + " " + (it.size || 0); })
+    .join("\n");
+}
+JSEOF
+  fi
+}
+
+pull_model_ipv4() {
+  local model="$1"
+  local model_name="${model%%:*}"
+  local model_tag="latest"
+  if [[ "$model" == *:* ]]; then
+    model_tag="${model#*:}"
+  fi
+
+  local models_dir="${OLLAMA_MODELS:-$HOME/.ollama/models}"
+  local blobs_dir="$models_dir/blobs"
+  local manifest_dir="$models_dir/manifests/registry.ollama.ai/library/$model_name"
+  local manifest_path="$manifest_dir/$model_tag"
+  local manifest_tmp="$manifest_path.partial"
+
+  mkdir -p "$blobs_dir" "$manifest_dir"
+
+  echo "Falling back to IPv4 (curl -4) download for $model..."
+  curl -4 -fsSL \
+    -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
+    "https://registry.ollama.ai/v2/library/$model_name/manifests/$model_tag" \
+    -o "$manifest_tmp"
+
+  local blob_list
+  blob_list="$(extract_manifest_blobs "$manifest_tmp")"
+  if [[ -z "$blob_list" ]]; then
+    rm -f "$manifest_tmp"
+    echo "ERROR: Could not parse model manifest for $model." >&2
+    return 1
+  fi
+
+  local digest expected_size blob_file blob_tmp actual_size dl_ok
+  while read -r digest expected_size; do
+    [[ -z "$digest" ]] && continue
+    blob_file="$blobs_dir/${digest/:/-}"
+    blob_tmp="$blob_file.partial"
+
+    if [[ -f "$blob_file" ]]; then
+      actual_size="$(wc -c < "$blob_file" | tr -d ' ')"
+      if [[ "$expected_size" -gt 0 && "$actual_size" -eq "$expected_size" ]]; then
+        echo "  Cached blob $digest ($actual_size bytes)"
+        continue
+      fi
+    fi
+
+    echo "  Downloading $digest (${expected_size:-0} bytes) via IPv4..."
+    dl_ok=false
+    for attempt in 1 2 3; do
+      if curl -4 -fL -# -C - \
+        "https://registry.ollama.ai/v2/library/$model_name/blobs/$digest" \
+        -o "$blob_tmp"; then
+        actual_size="$(wc -c < "$blob_tmp" | tr -d ' ')"
+        if [[ "$expected_size" -le 0 || "$actual_size" -eq "$expected_size" ]]; then
+          dl_ok=true
+          break
+        fi
+        rm -f "$blob_tmp"
+      fi
+      if (( attempt < 3 )); then
+        echo "  Retrying blob $digest in 3s (attempt $attempt/3)..."
+        sleep 3
+      fi
+    done
+
+    if [[ "$dl_ok" != "true" ]]; then
+      rm -f "$manifest_tmp"
+      echo "ERROR: Failed to download blob $digest over IPv4." >&2
+      return 1
+    fi
+
+    mv -f "$blob_tmp" "$blob_file"
+  done <<< "$blob_list"
+
+  mv -f "$manifest_tmp" "$manifest_path"
+  echo "IPv4 download complete for $model."
+}
+
 echo ""
 echo "Pulling $BASE_MODEL (first run downloads model weights)..."
 PULL_SUCCESS=false
@@ -145,8 +260,20 @@ for attempt in 1 2 3; do
 done
 
 if [[ "$PULL_SUCCESS" != "true" ]]; then
-  echo "ERROR: Failed to pull $BASE_MODEL after 3 attempts (network/IPv6 drop)." >&2
+  echo "ollama pull failed after 3 attempts — switching to IPv4 fallback..."
+  if pull_model_ipv4 "$BASE_MODEL"; then
+    PULL_SUCCESS=true
+  fi
+fi
+
+if [[ "$PULL_SUCCESS" != "true" ]]; then
+  echo "ERROR: Failed to pull $BASE_MODEL via both ollama pull and IPv4 fallback." >&2
   echo "Try toggling Wi-Fi off/on (or switching networks) and re-running ./setup.command." >&2
+  exit 1
+fi
+
+if ! "$OLLAMA_BIN" list 2>/dev/null | grep -q "$BASE_MODEL"; then
+  echo "ERROR: $BASE_MODEL did not register in ollama list." >&2
   exit 1
 fi
 
