@@ -17,7 +17,7 @@ main() {
   rm -f gemma-chat.html
   rm -rf "$TMP_ZIP" "$TMP_DIR"
   chmod +x setup.command update.command
-  xattr -dr com.apple.quarantine setup.command update.command zero.html 2>/dev/null || true
+  xattr -dr com.apple.quarantine "$SCRIPT_DIR" 2>/dev/null || true
 
   local OLLAMA_BIN=""
   for candidate in \
