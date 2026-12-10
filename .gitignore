@@ -6,3 +6,5 @@ __MACOSX/
 *.log
 *.swp
 *~
+dev.ps1
+*.ps1

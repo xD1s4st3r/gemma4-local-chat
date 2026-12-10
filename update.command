@@ -1,46 +1,50 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_RAW="https://raw.githubusercontent.com/xd1s4st3r/gemma4-local-chat/main"
+main() {
+  cd "$(dirname "$0")"
 
-echo "=== Gemma 4 Local — Quick Update ==="
-echo ""
+  local REPO_RAW="https://raw.githubusercontent.com/xd1s4st3r/gemma4-local-chat/main"
+  echo "=== Zero by disaster — Quick Update ==="
+  echo ""
 
-OLD_MODELFILE_HASH="$(shasum -a 256 "$SCRIPT_DIR/Modelfile" 2>/dev/null | awk '{print $1}' || true)"
-
-if [[ -d "$SCRIPT_DIR/.git" ]]; then
-  echo "Pulling latest updates via git..."
-  git -C "$SCRIPT_DIR" pull --ff-only origin main
-else
-  echo "Downloading latest files from GitHub..."
-  CACHE_BUST="$(date +%s)"
-  for file in gemma-chat.html setup.command update.command Modelfile README.md; do
-    curl -fsSL -H "Cache-Control: no-cache" "$REPO_RAW/$file?cb=$CACHE_BUST" -o "$SCRIPT_DIR/$file.tmp"
-    mv "$SCRIPT_DIR/$file.tmp" "$SCRIPT_DIR/$file"
-  done
-fi
-
-chmod +x "$SCRIPT_DIR/setup.command" "$SCRIPT_DIR/update.command"
-
-NEW_MODELFILE_HASH="$(shasum -a 256 "$SCRIPT_DIR/Modelfile" 2>/dev/null | awk '{print $1}' || true)"
-
-if [[ "$OLD_MODELFILE_HASH" != "$NEW_MODELFILE_HASH" && -n "$NEW_MODELFILE_HASH" ]]; then
-  echo "Modelfile changed — updating gemma4-local..."
-  OLLAMA_BIN="$(command -v ollama 2>/dev/null || echo "$HOME/.local/bin/ollama")"
-  if [[ -x "$OLLAMA_BIN" ]]; then
-    "$OLLAMA_BIN" create gemma4-local -f "$SCRIPT_DIR/Modelfile"
+  if [[ -d ".git" ]] && command -v git >/dev/null 2>&1; then
+    echo "Fetching latest main branch via git..."
+    git fetch origin main
+    git reset --hard origin/main
   else
-    echo "Ollama not found yet; run setup.command to finish building gemma4-local."
+    echo "Downloading latest files from GitHub..."
+    local CACHE_BUST
+    CACHE_BUST="$(date +%s)"
+    for file in gemma-chat.html Modelfile setup.command update.command README.md; do
+      curl -fsSL -H "Cache-Control: no-cache" "$REPO_RAW/$file?cb=$CACHE_BUST" -o "$file.tmp"
+      mv -f "$file.tmp" "$file"
+    done
   fi
-else
-  echo "Modelfile unchanged — skipping model rebuild."
-fi
 
-echo ""
-echo "Update complete! Opening gemma-chat.html..."
-open "$SCRIPT_DIR/gemma-chat.html"
+  chmod +x setup.command update.command
+  xattr -dr com.apple.quarantine setup.command update.command gemma-chat.html 2>/dev/null || true
 
-if [[ "${TERM_PROGRAM:-}" == "Apple_Terminal" ]]; then
-  osascript -e 'tell application "Terminal" to close front window' >/dev/null 2>&1 &
-fi
+  local OLLAMA_BIN=""
+  for candidate in \
+    "$(command -v ollama 2>/dev/null || true)" \
+    "$HOME/.local/bin/ollama" \
+    "$HOME/Applications/Ollama.app/Contents/Resources/ollama" \
+    "/Applications/Ollama.app/Contents/Resources/ollama"; do
+    if [[ -n "$candidate" && -x "$candidate" ]]; then
+      OLLAMA_BIN="$candidate"
+      break
+    fi
+  done
+
+  if [[ -n "$OLLAMA_BIN" ]] && "$OLLAMA_BIN" list 2>/dev/null | grep -q "^gemma4-local"; then
+    echo "Refreshing gemma4-local from Modelfile..."
+    "$OLLAMA_BIN" create gemma4-local -f Modelfile
+  fi
+
+  echo ""
+  echo "Updated Zero by disaster to latest version!"
+  open gemma-chat.html
+}
+
+main "$@"
