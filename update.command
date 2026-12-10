@@ -36,8 +36,44 @@ main() {
     "$OLLAMA_BIN" create gemma4-local -f Modelfile >/dev/null
   fi
 
+start_local_server() {
+  local serve_dir="$1"
+  if curl -fsS "http://127.0.0.1:8765/zero.html" >/dev/null 2>&1; then
+    return 0
+  fi
+  if lsof -iTCP:8765 -sTCP:LISTEN >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local py_bin=""
+  if [[ -x "/opt/homebrew/bin/python3" ]]; then
+    py_bin="/opt/homebrew/bin/python3"
+  elif [[ -x "/usr/local/bin/python3" ]]; then
+    py_bin="/usr/local/bin/python3"
+  elif xcode-select -p >/dev/null 2>&1 && [[ -x "/usr/bin/python3" ]]; then
+    py_bin="/usr/bin/python3"
+  fi
+
+  if [[ -n "$py_bin" ]]; then
+    nohup "$py_bin" -m http.server 8765 --bind 127.0.0.1 --directory "$serve_dir" >/dev/null 2>&1 &
+    local tries=0
+    while [[ $tries -lt 20 ]]; do
+      if curl -fsS "http://127.0.0.1:8765/zero.html" >/dev/null 2>&1; then
+        return 0
+      fi
+      sleep 0.15
+      tries=$((tries + 1))
+    done
+  fi
+  return 1
+}
+
   echo "Updated Zero by disaster to the latest version!"
-  open zero.html
+  if start_local_server "$SCRIPT_DIR"; then
+    open "http://localhost:8765/zero.html"
+  else
+    open "$SCRIPT_DIR/zero.html"
+  fi
 }
 
 main "$@"

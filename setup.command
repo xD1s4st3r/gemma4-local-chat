@@ -339,9 +339,46 @@ if [[ ! -f "$INSTALL_DIR/zero.html" ]]; then
   exit 1
 fi
 
+start_local_server() {
+  local serve_dir="$1"
+  if curl -fsS "http://127.0.0.1:8765/zero.html" >/dev/null 2>&1; then
+    return 0
+  fi
+  if lsof -iTCP:8765 -sTCP:LISTEN >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local py_bin=""
+  if [[ -x "/opt/homebrew/bin/python3" ]]; then
+    py_bin="/opt/homebrew/bin/python3"
+  elif [[ -x "/usr/local/bin/python3" ]]; then
+    py_bin="/usr/local/bin/python3"
+  elif xcode-select -p >/dev/null 2>&1 && [[ -x "/usr/bin/python3" ]]; then
+    py_bin="/usr/bin/python3"
+  fi
+
+  if [[ -n "$py_bin" ]]; then
+    nohup "$py_bin" -m http.server 8765 --bind 127.0.0.1 --directory "$serve_dir" >/dev/null 2>&1 &
+    local tries=0
+    while [[ $tries -lt 20 ]]; do
+      if curl -fsS "http://127.0.0.1:8765/zero.html" >/dev/null 2>&1; then
+        return 0
+      fi
+      sleep 0.15
+      tries=$((tries + 1))
+    done
+  fi
+  return 1
+}
+
 echo "Verification passed! Installed to $INSTALL_DIR"
-echo "Opening zero.html..."
-open "$INSTALL_DIR/zero.html"
+if start_local_server "$INSTALL_DIR"; then
+  echo "Opening http://localhost:8765/zero.html..."
+  open "http://localhost:8765/zero.html"
+else
+  echo "Opening zero.html..."
+  open "$INSTALL_DIR/zero.html"
+fi
 
 if [[ "${TERM_PROGRAM:-}" == "Apple_Terminal" ]]; then
   osascript -e 'tell application "Terminal" to close front window' >/dev/null 2>&1 &
