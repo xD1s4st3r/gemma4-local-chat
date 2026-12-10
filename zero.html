@@ -349,10 +349,10 @@
     }
 
     .btn-listening {
-      height: 30px;
-      padding: 0 11px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      height: 34px;
+      padding: 0 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-strong);
       border-radius: 999px;
       color: var(--text);
       font-family: var(--sans);
@@ -363,6 +363,7 @@
       align-items: center;
       gap: 7px;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -2597,10 +2598,6 @@
           <span class="residency-pill-dot" aria-hidden="true"></span>
           <span id="header-residency-text">0 MB · Unloaded</span>
         </button>
-        <button id="listening-mode-btn" class="btn-listening" type="button" title="Open Listening Mode (Voice)">
-          <span class="listening-dot" aria-hidden="true"></span>
-          <span class="listening-label">Listening Mode</span>
-        </button>
         <button id="clear-btn" class="btn-ghost" type="button">New Thread</button>
         <button
           id="settings-btn"
@@ -2735,17 +2732,13 @@
 
               <div class="setting-card-control">
                 <div class="setting-card-copy">
-                  <label class="setting-card-title" for="phonon-voice-select">Phonon Voice</label>
-                  <span class="setting-card-desc">Local TTS voice for Listening Mode &amp; Auto-Speak</span>
+                  <label class="setting-card-title" for="phonon-voice-select">Voice</label>
+                  <span class="setting-card-desc">25 Phonon voices &amp; local system voices</span>
                 </div>
-                <select id="phonon-voice-select" class="setting-select setting-select-compact">
-                  <option value="default">default</option>
-                  <option value="Zoey">Zoey</option>
-                  <option value="Easton">Easton</option>
-                  <option value="Freya">Freya</option>
-                  <option value="Hadley">Hadley</option>
-                  <option value="Hugh">Hugh</option>
-                </select>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  <select id="phonon-voice-select" class="setting-select setting-select-compact"></select>
+                  <button id="test-voice-btn" class="btn-ghost" type="button" title="Preview selected voice">Test</button>
+                </div>
               </div>
 
               <div class="setting-card-control">
@@ -2791,6 +2784,7 @@
             <span id="voice-status-text">Listening...</span>
           </span>
           <span id="voice-engine-tag" class="voice-engine-tag">Phonon TTS</span>
+          <select id="voice-overlay-select" class="setting-select setting-select-compact" aria-label="Voice" style="min-width:130px;padding:4px 8px;font-size:12px;"></select>
         </div>
         <button id="voice-close-btn" class="btn-ghost btn-icon" type="button" aria-label="Exit Listening Mode" title="Close (Esc)">&times;</button>
       </div>
@@ -2878,6 +2872,10 @@
           </div>
           <div class="command-controls">
             <span id="command-hint" class="command-hint">Enter to send · Esc to stop</span>
+            <button id="listening-mode-btn" class="btn-listening" type="button" title="Open Listening Mode (Voice)">
+              <span class="listening-dot" aria-hidden="true"></span>
+              <span class="listening-label">Listening Mode</span>
+            </button>
             <button id="mic-btn" class="btn-mic" type="button" aria-label="Voice input" title="Speak prompt">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <rect x="5.75" y="1.75" width="4.5" height="7.5" rx="2.25" stroke="currentColor" stroke-width="1.45" />
@@ -2997,7 +2995,60 @@
     const LEGACY_KEEP_ALIVE_STORAGE_KEY = "zero-keep-alive";
     const PHONON_VOICE_STORAGE_KEY = "zero_phonon_voice";
     const AUTO_SPEAK_STORAGE_KEY = "zero_auto_speak";
-    const VALID_PHONON_VOICES = ["default", "Zoey", "Easton", "Freya", "Hadley", "Hugh"];
+    const PHONON_VOICE_GROUPS = [
+      {
+        label: "Default",
+        voices: [{ value: "default", label: "default (Phonon Baseline)" }]
+      },
+      {
+        label: "US Female (Phonon)",
+        voices: [
+          { value: "Zoey", label: "Zoey (US Female)", lang: "en-US", pitch: 1.04 },
+          { value: "Juniper", label: "Juniper (US Female)", lang: "en-US", pitch: 1.02 },
+          { value: "Everly", label: "Everly (US Female)", lang: "en-US", pitch: 1.06 },
+          { value: "Harper", label: "Harper (US Female)", lang: "en-US", pitch: 1.0 },
+          { value: "Hadley", label: "Hadley (US Female)", lang: "en-US", pitch: 0.98 },
+          { value: "Delia", label: "Delia (US Female)", lang: "en-US", pitch: 1.03 }
+        ]
+      },
+      {
+        label: "US Male (Phonon)",
+        voices: [
+          { value: "Easton", label: "Easton (US Male)", lang: "en-US", pitch: 0.92 },
+          { value: "Micah", label: "Micah (US Male)", lang: "en-US", pitch: 0.95 },
+          { value: "Trevor", label: "Trevor (US Male)", lang: "en-US", pitch: 0.9 },
+          { value: "Russell", label: "Russell (US Male)", lang: "en-US", pitch: 0.88 },
+          { value: "Preston", label: "Preston (US Male)", lang: "en-US", pitch: 0.94 },
+          { value: "Miles", label: "Miles (US Male)", lang: "en-US", pitch: 0.96 }
+        ]
+      },
+      {
+        label: "UK Female (Phonon)",
+        voices: [
+          { value: "Maeve", label: "Maeve (UK Female)", lang: "en-GB", pitch: 1.03 },
+          { value: "Freya", label: "Freya (UK Female)", lang: "en-GB", pitch: 1.05 },
+          { value: "Pippa", label: "Pippa (UK Female)", lang: "en-GB", pitch: 1.07 },
+          { value: "Imogen", label: "Imogen (UK Female)", lang: "en-GB", pitch: 1.01 },
+          { value: "Lottie", label: "Lottie (UK Female)", lang: "en-GB", pitch: 1.04 },
+          { value: "Bryony", label: "Bryony (UK Female)", lang: "en-GB", pitch: 0.99 }
+        ]
+      },
+      {
+        label: "UK Male (Phonon)",
+        voices: [
+          { value: "Alfie", label: "Alfie (UK Male)", lang: "en-GB", pitch: 0.95 },
+          { value: "Hugh", label: "Hugh (UK Male)", lang: "en-GB", pitch: 0.89 },
+          { value: "Edwin", label: "Edwin (UK Male)", lang: "en-GB", pitch: 0.91 },
+          { value: "Spencer", label: "Spencer (UK Male)", lang: "en-GB", pitch: 0.93 },
+          { value: "Toby", label: "Toby (UK Male)", lang: "en-GB", pitch: 0.97 },
+          { value: "Teddy", label: "Teddy (UK Male)", lang: "en-GB", pitch: 0.94 }
+        ]
+      }
+    ];
+    const PHONON_VOICE_META = new Map(
+      PHONON_VOICE_GROUPS.flatMap((g) => g.voices.map((v) => [v.value, v]))
+    );
+    const VALID_PHONON_VOICES = Array.from(PHONON_VOICE_META.keys());
     const KEEP_ALIVE_PRESETS = [
       { value: "15m", label: "15m — Battery Saver" },
       { value: "45m", label: "45m — Standard Class (Default)" },
@@ -3233,6 +3284,8 @@
     const voiceCloseBtn = document.getElementById("voice-close-btn");
     const voiceExitBtn = document.getElementById("voice-exit-btn");
     const phononVoiceSelect = document.getElementById("phonon-voice-select");
+    const voiceOverlaySelect = document.getElementById("voice-overlay-select");
+    const testVoiceBtn = document.getElementById("test-voice-btn");
     const ttsAutoSpeakToggle = document.getElementById("tts-autospeak-toggle");
     const phononStatusDescEl = document.getElementById("phonon-status-desc");
     const downloadPhononBtn = document.getElementById("download-phonon-btn");
@@ -3636,7 +3689,7 @@
         } else if (isPhononInstalled) {
           phononStatusDescEl.textContent = "Phonon installed — high-quality local neural TTS active.";
         } else {
-          phononStatusDescEl.textContent = "Not installed — using system SpeechSynthesis fallback until downloaded.";
+          phononStatusDescEl.textContent = "Not installed — using system voices until Phonon is downloaded.";
         }
       }
       if (downloadPhononBtn) {
@@ -3644,15 +3697,63 @@
         downloadPhononBtn.disabled = isPullingPhonon || isOffline || navigator.onLine === false;
       }
       if (voiceEngineTagEl) {
-        voiceEngineTagEl.textContent = isPhononInstalled ? `Phonon · ${selectedPhononVoice}` : "System Voice";
+        if (selectedPhononVoice.startsWith("sys:")) {
+          voiceEngineTagEl.textContent = "System Voice";
+        } else {
+          voiceEngineTagEl.textContent = isPhononInstalled ? `Phonon · ${selectedPhononVoice}` : `System · ${selectedPhononVoice}`;
+        }
+      }
+    }
+
+    function populateVoiceDropdowns() {
+      const sysVoices = ("speechSynthesis" in window)
+        ? (window.speechSynthesis.getVoices() || []).filter((v) => /^en/i.test(v.lang))
+        : [];
+      const targets = [phononVoiceSelect, voiceOverlaySelect].filter(Boolean);
+
+      for (const sel of targets) {
+        sel.innerHTML = "";
+        for (const group of PHONON_VOICE_GROUPS) {
+          const og = document.createElement("optgroup");
+          og.label = group.label;
+          for (const v of group.voices) {
+            const opt = document.createElement("option");
+            opt.value = v.value;
+            opt.textContent = v.label;
+            og.appendChild(opt);
+          }
+          sel.appendChild(og);
+        }
+        if (sysVoices.length) {
+          const sysGroup = document.createElement("optgroup");
+          sysGroup.label = "System Voices (macOS / Windows)";
+          for (const sv of sysVoices.slice(0, 12)) {
+            const opt = document.createElement("option");
+            opt.value = `sys:${sv.voiceURI}`;
+            opt.textContent = `${sv.name} (${sv.lang})`;
+            sysGroup.appendChild(opt);
+          }
+          sel.appendChild(sysGroup);
+        }
+        sel.value = selectedPhononVoice;
       }
     }
 
     function applyPhononVoice(voice) {
-      selectedPhononVoice = VALID_PHONON_VOICES.includes(voice) ? voice : "default";
+      const isValid = VALID_PHONON_VOICES.includes(voice) || (typeof voice === "string" && voice.startsWith("sys:"));
+      selectedPhononVoice = isValid ? voice : "default";
       if (phononVoiceSelect) phononVoiceSelect.value = selectedPhononVoice;
+      if (voiceOverlaySelect) voiceOverlaySelect.value = selectedPhononVoice;
       try { localStorage.setItem(PHONON_VOICE_STORAGE_KEY, selectedPhononVoice); } catch {}
       refreshPhononStatusUI();
+    }
+
+    populateVoiceDropdowns();
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        populateVoiceDropdowns();
+        applyPhononVoice(selectedPhononVoice);
+      });
     }
 
     applyPhononVoice((() => {
@@ -3661,6 +3762,15 @@
     })());
     if (phononVoiceSelect) {
       phononVoiceSelect.addEventListener("change", () => applyPhononVoice(phononVoiceSelect.value));
+    }
+    if (voiceOverlaySelect) {
+      voiceOverlaySelect.addEventListener("change", () => applyPhononVoice(voiceOverlaySelect.value));
+    }
+    if (testVoiceBtn) {
+      testVoiceBtn.addEventListener("click", () => {
+        stopAllSpeech();
+        enqueueTtsSentence("Hello, I am Zero, running locally on your device.");
+      });
     }
 
     function applyAutoSpeakSetting(enabled) {
@@ -6494,7 +6604,23 @@
           return;
         }
         const utter = new SpeechSynthesisUtterance(sentence);
-        utter.rate = 1.03;
+        utter.rate = 1.02;
+        const sysVoices = window.speechSynthesis.getVoices() || [];
+        if (selectedPhononVoice.startsWith("sys:")) {
+          const targetUri = selectedPhononVoice.slice(4);
+          const match = sysVoices.find((v) => v.voiceURI === targetUri);
+          if (match) utter.voice = match;
+        } else {
+          const meta = PHONON_VOICE_META.get(selectedPhononVoice);
+          if (meta) {
+            if (meta.pitch) utter.pitch = meta.pitch;
+            if (meta.lang) {
+              utter.lang = meta.lang;
+              const match = sysVoices.find((v) => v.lang === meta.lang) || sysVoices.find((v) => v.lang.startsWith(meta.lang.slice(0, 2)));
+              if (match) utter.voice = match;
+            }
+          }
+        }
         utter.onend = () => resolve();
         utter.onerror = () => resolve();
         window.speechSynthesis.speak(utter);
@@ -6510,13 +6636,14 @@
         if (!sentence) continue;
         ttsAbortController = new AbortController();
         const signal = ttsAbortController.signal;
+        const usePhonon = isPhononInstalled && !selectedPhononVoice.startsWith("sys:");
 
         if (isVoiceOverlayOpen) {
-          setVoiceOverlayState(isPhononInstalled ? "Speaking · Phonon" : "Speaking · System Voice");
+          setVoiceOverlayState(usePhonon ? "Speaking · Phonon" : "Speaking · System Voice");
         }
 
         try {
-          if (isPhononInstalled) {
+          if (usePhonon) {
             await speakWithPhonon(sentence, signal);
           } else {
             await speakWithSystemSynthesis(sentence, signal);
